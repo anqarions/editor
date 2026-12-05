@@ -1,0 +1,14 @@
+{
+  "name": "editor",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "crawl": "node server.js --crawl",
+    "dev": "node --watch-path=server.js --watch-path=ui.js --watch-preserve-output server.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {}
+}
