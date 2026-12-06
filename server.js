@@ -5,7 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { Readable } = require('stream');
-const { renderPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS } = require('./ui');
+const { renderPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS } = require('./ui');
+// Everything the home page plays: the curated picks plus the hero background and desk clip
+const pageVideoIds = (d) => [...new Set([...homeVideos(d).map((v) => v.id), ...Object.values(PICKS).flat()])];
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -627,7 +629,7 @@ app.get('/', async (req, res) => {
     let data = loadCachedVideos();
     if (!data) {
       data = await crawlGoogleDrive(DEFAULT_FOLDER_URL);
-      warmAll(homeVideos(data).map((v) => v.id));
+      warmAll(pageVideoIds(data));
     }
     res.set('Cache-Control', 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400').type('html').send(renderPage(data, siteOrigin(req)));
   } catch (err) {
@@ -758,6 +760,13 @@ for (const p of ['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '
   });
 }
 
+// Mansib's portrait for the About section (data/mansib.webp, 900x1200, EXIF stripped)
+const PORTRAIT = (() => { try { return fs.readFileSync(path.join(DATA_DIR, 'mansib.webp')); } catch { return null; } })();
+app.get('/mansib.webp', (req, res) => {
+  if (!PORTRAIT) return res.status(404).send('Not found');
+  res.set({ 'Content-Type': 'image/webp', 'Content-Length': PORTRAIT.length, 'Cache-Control': 'public, max-age=86400, s-maxage=604800' }).end(PORTRAIT);
+});
+
 // ---------------- Crawlers ----------------
 function siteOrigin(req) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
@@ -849,7 +858,7 @@ app.post('/api/crawl', async (req, res) => {
   try {
     const folderUrl = req.body?.url || DEFAULT_FOLDER_URL;
     const result = await crawlGoogleDrive(folderUrl);
-    warmAll(homeVideos(result).map((v) => v.id));
+    warmAll(pageVideoIds(result));
     res.json({
       ok: true,
       totalVideos: result.totalVideos,
@@ -869,7 +878,7 @@ async function start() {
     console.log('[server] No video index yet. Crawling Drive...');
     data = await crawlGoogleDrive(DEFAULT_FOLDER_URL);
   }
-  warmAll(homeVideos(data).map((v) => v.id)); // resolve stream links in RAM (metadata only, no video download)
+  warmAll(pageVideoIds(data)); // resolve stream links in RAM (metadata only, no video download)
   app.listen(PORT, HOST, () => {
     console.log(`[server] piven llya running on http://localhost:${PORT} (bound to ${HOST})`);
   });
