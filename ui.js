@@ -773,17 +773,16 @@ const PICKS = {
     '1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3', // Creative Works | Monorid RGY White Text
   ],
 };
-// Marquee: craft disciplines carrying Creative Works into client work
+// Marquee: skills (with app logos) & craft disciplines carrying Creative Works into client work
+const SKILL_LOGOS = {
+  pr: '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#00005B"/><rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#9999FF" stroke-opacity=".35" stroke-width="3"/><text x="32" y="42" text-anchor="middle" fill="#9999FF" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="28" letter-spacing="-1">Pr</text></svg>',
+  ae: '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#00005B"/><rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#9999FF" stroke-opacity=".35" stroke-width="3"/><text x="32" y="42" text-anchor="middle" fill="#9999FF" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="28" letter-spacing="-1">Ae</text></svg>',
+  capcut: '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#F5F5F5"/><path d="M16 20.5C16 18.57 17.57 17 19.5 17H35L48 25.5V29L35 21.5H20.5V27.5L48 41V43.5C48 45.43 46.43 47 44.5 47H29L16 38.5V35L29 42.5H43.5V36.5L16 23V20.5Z" fill="#111111"/></svg>',
+};
 const SERVICES = [
-  ['12 FPS Studies', '1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj'],
-  ['Monochrome Grain', '1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ'],
-  ['Kinetic Type', '1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3'],
-  ['Travel Cinema', '1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR'],
-  ['Talking Heads', '1tMJ2Uy40ikYi5asEPcQAK6PYjXrFUyCT'],
-  ['Product Ads', '1MitEQLi62ZBiF99d3woo6xmW1-zktf-P'],
-  ['Spatial Reels', '1_HAnXpox1bUCQlkmKmaY3Dzj8WXDYgix'],
-  ['Webinar Cutdowns', '1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo'],
-  ['End-to-End AI', '12mzF7IjXyf8TnfjLSC61k7fYLFIq96rI'],
+  ['Adobe Premiere Pro', null, 'pr'],
+  ['Adobe After Effects', null, 'ae'],
+  ['CapCut', null, 'capcut'],
 ];
 // Statement capsules: both frames pulled straight from Creative Works
 const FEAT_CAPS = ['1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY', '1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj'];
@@ -806,14 +805,14 @@ const JOURNEY_ACTS = [
   {
     step: '01',
     label: 'Luca Maxim',
-    kicker: 'Current Team',
-    title: 'Luca Maxim’s content team.',
-    story: 'Scaled a TikTok clipper page in two months, then joined the core creator team.',
-    metrics: ['474k+ likes in 2 months', '400k+ single cut', '100k+ multiple cuts'],
+    kicker: 'Current Team · Viral Scaling',
+    title: 'Building momentum on Luca Maxim’s content team.',
+    story: 'Currently working on Luca Maxim’s content creator team. Before joining the core team, I ran a clipper page for him that grew to over 474k likes on TikTok in just two months—generating 400k+ views on one cut and 100k+ views across multiple videos.',
+    metrics: ['474k+ TikTok likes in 2 months', '400k+ views on one video', '100k+ views on multiple cuts'],
     items: [
       {
         name: 'Luca Maxim',
-        role: 'Content Team & Viral Clips',
+        role: 'Content Creator Team & Clipper Scaling',
         links: [
           ['TikTok @santeluca', 'https://www.tiktok.com/@santeluca'],
           ['Instagram @lucamaxiim', 'https://www.instagram.com/lucamaxiim/'],
@@ -825,14 +824,14 @@ const JOURNEY_ACTS = [
   {
     step: '02',
     label: 'Nadir OTG',
-    kicker: 'Turning Point',
-    title: 'Qualified for Nadir OTG. Stayed independent.',
-    story: 'Selected as an intern video editor, then chose direct partnerships over an internship.',
-    metrics: ['Selected via trials', 'Independent path'],
+    kicker: 'Turning Point · Choosing Independence',
+    title: 'Qualifying for Nadir OTG—and choosing the independent path.',
+    story: 'Qualified to work as an intern video editor for Nadir OTG. Rather than taking an internship track, I chose to resign and stay independent—taking on direct creator partnerships and full campaign ownership.',
+    metrics: ['Selected from editor trials', 'Resigned internship to stay independent'],
     items: [
       {
         name: 'Nadir OTG',
-        role: 'Qualified Intern Editor',
+        role: 'Qualified Intern Video Editor',
         links: [['YouTube @NadirOnTheGoBangla', 'https://www.youtube.com/@NadirOnTheGoBangla']],
         chapter: 'Nadir OTG',
       },
@@ -841,32 +840,32 @@ const JOURNEY_ACTS = [
   {
     step: '03',
     label: 'Studios & Brands',
-    kicker: 'Cross-Industry',
-    title: 'Product ads, real estate, architecture & interiors.',
-    story: '',
+    kicker: 'Cross-Industry Craft',
+    title: 'One editing language across tarot AI, real estate, architecture & interiors.',
+    story: 'Carried the same retention-first rhythm into four distinct industries—from 12+ product ads to long-form webinar cutdowns and architectural storytelling.',
     metrics: [],
     items: [
       {
         name: 'Touchable AI',
-        role: '12+ customized AI tarot card ads',
+        role: '12+ videos for their customized AI tarot cards',
         links: [['Instagram @gettouchableai', 'https://www.instagram.com/gettouchableai/']],
         chapter: 'Videos for Touchable AI',
       },
       {
         name: 'BlackHarbor Real Estate',
-        role: 'Zoom webinars cut into social reels',
+        role: 'Long-form Zoom webinar distilled into social reels',
         links: [['blackharbor.us', 'https://blackharbor.us/']],
         chapter: 'BlackHarbor Real Estate Agent',
       },
       {
-        name: 'THE EDIT · Interior Design',
+        name: 'THE EDIT || Interior Designer',
         role: 'Reels & stories for Charles Feuilherade',
         links: [['Instagram @charlesfeuilherade', 'https://www.instagram.com/charlesfeuilherade/']],
         chapter: 'The Edit || Interior Designer',
       },
       {
         name: 'Somerset Street',
-        role: 'Architecture & Kwerk furniture reels',
+        role: 'Multiple social videos for this architecture firm',
         links: [['Instagram @somerset_street', 'https://www.instagram.com/somerset_street/']],
         chapter: 'Somerset/Kwerk Furniture',
       },
@@ -875,20 +874,20 @@ const JOURNEY_ACTS = [
   {
     step: '04',
     label: 'AI Ads & Travel UGC',
-    kicker: 'Full Pipeline',
-    title: 'AI ad production & travel UGC.',
-    story: '',
+    kicker: 'End-to-End Execution',
+    title: 'From generative frames & sound to UGC travel stories.',
+    story: 'Expanding beyond standard editing into full-pipeline AI ad production and creator-style travel UGC.',
     metrics: [],
     items: [
       {
         name: 'QuickHealthDoctors',
-        role: 'AI images, animation, sound design & edit',
+        role: 'Full AI ad: image generation, AI animation, sound design, edit & final polish',
         links: [['quickhealthdoctors.com', 'https://quickhealthdoctors.com/']],
         chapter: 'AI Ad for QuickHealthDoctor (A Telemedicine Company)',
       },
       {
         name: 'Fanfly Travel Agency',
-        role: 'Creator-style travel UGC for socials',
+        role: 'UGC video content created for their travel socials',
         links: [
           ['fanfly.ch', 'https://www.fanfly.ch/'],
           ['Instagram @fanflytravel', 'https://www.instagram.com/fanflytravel/'],
@@ -996,39 +995,55 @@ function renderPage(data, origin = '') {
   const word = (w) => `<span class="w" style="--i:${wi++}">${escapeHtml(w)}</span>`;
   const capsule = (id) => `<span class="cap w" style="--i:${wi++};--img:url('${thumb(id, 480)}')" aria-hidden="true"></span>`;
   const statementHtml = [word('Personal'), capsule(FEAT_CAPS[0]), word('thoughts'), word('cut'), word('into'), capsule(FEAT_CAPS[1]), word('living'), word('motion.')].join(' ');
-  const journeyTabsHtml = JOURNEY_ACTS.map(
-    (a, idx) => `<button type="button" class="jr-tab${idx === 0 ? ' on' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-jr-go="${idx}">
-          <b>${escapeHtml(a.step)}</b><span>${escapeHtml(a.label)}</span>
-        </button>`
+  const journeyNavHtml = JOURNEY_ACTS.map(
+    (a, idx) => `<button type="button" class="jr-pill${idx === 0 ? ' on' : ''}" data-jr-go="${idx}"><b>${escapeHtml(a.step)}</b><span>${escapeHtml(a.label)}</span></button>`
   ).join('');
-  const journeySlidesHtml = JOURNEY_ACTS.map(
+  const journeyWindowsHtml = JOURNEY_ACTS.map(
     (a, idx) => `
-        <article class="jr-slide${idx === 0 ? ' on' : ''}" data-jr-slide="${idx}">
-          <div class="jr-slide-head">
-            <span class="jr-kicker">${escapeHtml(a.step)} &middot; ${escapeHtml(a.kicker)}</span>
-            <h3>${escapeHtml(a.title)}</h3>
-            ${a.story ? `<p class="jr-story">${escapeHtml(a.story)}</p>` : ''}
-            ${a.metrics.length ? `<ul class="jr-metrics">${a.metrics.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>` : ''}
-          </div>
-          <div class="jr-items${a.items.length === 1 ? ' single' : ''}">
-            ${a.items
-              .map(
-                (it) => `<div class="jr-item">
-                <div class="jr-item-copy">
-                  <strong>${escapeHtml(it.name)}</strong>
-                  <span>${escapeHtml(it.role)}</span>
-                </div>
-                <div class="jr-item-acts">
-                  ${it.links.map(([lbl, href]) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} &#8599;</a>`).join('')}
-                  ${it.chapter ? `<button type="button" class="jr-watch" data-jump-cat="${escapeHtml(it.chapter)}">Watch cuts &rarr;</button>` : ''}
-                </div>
-              </div>`
-              )
-              .join('')}
+        <article class="jr-panel${idx === 0 ? ' on' : ''}" data-jr-idx="${idx}">
+          <header class="jr-bar">
+            <span class="jr-win-title">${escapeHtml(a.step)} / 0${JOURNEY_ACTS.length} &middot; ${escapeHtml(a.label)}</span>
+            <span class="jr-kicker">${escapeHtml(a.kicker)}</span>
+          </header>
+          <div class="jr-body">
+            <div class="jr-story-col">
+              <div class="jr-step-num" aria-hidden="true">${escapeHtml(a.step)}</div>
+              <h3>${escapeHtml(a.title)}</h3>
+              ${a.story ? `<p class="jr-story">${escapeHtml(a.story)}</p>` : ''}
+              ${a.metrics.length ? `<ul class="jr-metrics">${a.metrics.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>` : ''}
+            </div>
+            <div class="jr-work-col">
+              <span class="jr-col-label">${a.items.length > 1 ? `Client Roster &middot; ${a.items.length} Studios` : 'Featured Partnership'}</span>
+              <div class="jr-items">
+                ${a.items
+        .map((it) => {
+          const chapVids = it.chapter ? groupMap.get(it.chapter) || [] : [];
+          const lead = chapVids[0];
+          const preview = lead
+            ? `<button type="button" class="jr-thumb" data-open="${escapeHtml(lead.id)}" aria-label="Play ${escapeHtml(it.name)} sample cut"><img src="${thumb(lead.id, 320)}" alt="" loading="lazy" /><span class="jr-thumb-play" aria-hidden="true">&#9656;</span></button>`
+            : `<span class="jr-badge" aria-hidden="true">${escapeHtml(it.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join(''))}</span>`;
+          return `<div class="jr-item">
+                    ${preview}
+                    <div class="jr-item-main">
+                      <div class="jr-item-copy">
+                        <strong>${escapeHtml(it.name)}</strong>
+                        <span>${escapeHtml(it.role)}</span>
+                      </div>
+                      <div class="jr-item-acts">
+                        ${it.links.map(([lbl, href]) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} &#8599;</a>`).join('')}
+                        ${it.chapter ? `<button type="button" class="jr-watch" data-jump-cat="${escapeHtml(it.chapter)}">Watch ${chapVids.length ? chapVids.length + ' ' : ''}cut${chapVids.length === 1 ? '' : 's'} &rarr;</button>` : ''}
+                      </div>
+                    </div>
+                  </div>`;
+        })
+        .join('')}
+              </div>
+            </div>
           </div>
         </article>`
   ).join('');
-  const mqHtml = SERVICES.map(([label, id]) => `<span class="mq-item">${escapeHtml(label)}<span class="cap" style="--img:url('${thumb(id, 480)}')"></span></span>`).join('');
+  const mqHtml = SERVICES.map(([label, _id, logo]) => `<span class="mq-item">${escapeHtml(label)}<span class="mq-logo" aria-hidden="true">${SKILL_LOGOS[logo]}</span></span>`).join('');
+  const mqHalf = mqHtml + mqHtml;
   let fillK = 0;
   const myWork = [...'MY WORK']
     .map((ch, i) => {
@@ -1065,8 +1080,12 @@ function renderPage(data, origin = '') {
   <meta property="og:title" content="${escapeHtml(PAGE_TITLE)}" />
   <meta property="og:description" content="${escapeHtml(META_DESC(videos.length))}" />
   <meta property="og:url" content="${escapeHtml(origin)}/" />
-  <meta property="og:image" content="${escapeHtml(origin)}/thumb/${encodeURIComponent(heroBg.id)}?w=1280" />
+  <meta property="og:image" content="${escapeHtml(origin)}/og-preview.jpg" />
+  <meta property="og:image:width" content="1733" />
+  <meta property="og:image:height" content="908" />
+  <meta property="og:image:alt" content="Mansib Mazumder" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta name="theme-color" content="#0b0a09" />
   <link rel="icon" href="/logo.png" />
   <title>${escapeHtml(PAGE_TITLE)}</title>
@@ -1121,17 +1140,6 @@ function renderPage(data, origin = '') {
       font-size: clamp(38px, 12.5vw, 190px); font-weight: 900; letter-spacing: -.04em; line-height: .88; padding: 0 12px; }
     html.no-gl .fx-name-vis { display: block; }
     .fx-inner { position: relative; height: 100%; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: clamp(20px, 4vh, 44px); }
-    .fx-hud { position: relative; align-self: flex-start; margin-top: 76px; display: inline-flex; align-items: center; gap: 12px; max-width: 100%; min-height: 36px;
-      padding: 0 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(10,8,7,.5);
-      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: rgba(255,255,255,.75); cursor: pointer; touch-action: manipulation;
-      font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums;
-      transition: background-color .2s ease, border-color .2s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
-    .fx-hud:hover { background: rgba(10,8,7,.75); border-color: rgba(255,255,255,.5); }
-    .fx-hud:active { transform: scale(.97); }
-    .fx-hud-n { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffffff; }
-    .fx-hud-go { color: #d4f665; white-space: nowrap; }
-    .fx-hud-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #d4f665; transform-origin: 0 50%; transform: scaleX(0); }
-    @media (max-width: 480px) { .fx-hud { gap: 9px; } .fx-hud-n { max-width: 11ch; } }
     .fx-foot { margin-top: auto; display: grid; gap: 22px; justify-items: start; }
     .fx-kicker { margin-bottom: 12px; font: 500 13px/1.2 var(--mono); color: rgba(255,255,255,.72); }
     .fx-title { max-width: 20ch; font-size: clamp(30px, 3.6vw, 56px); line-height: 1; font-weight: 700; font-stretch: 88%; letter-spacing: -.035em; }
@@ -1190,52 +1198,90 @@ function renderPage(data, origin = '') {
       .spark-label { font-size: 11px; }
     }
 
-    /* ---------- Collaborations Journey: 4-act interactive career storyboard ---------- */
-    .collab { padding: clamp(72px, 9vw, 132px) 0; border-top: 1px solid rgba(255,255,255,.08); }
-    .collab-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
-    .collab-head { display: grid; gap: 12px; max-width: 46rem; }
-    .collab-head h2 { font-size: clamp(36px, 5vw, 74px); line-height: .94; font-weight: 800; font-stretch: 78%; letter-spacing: -.035em; }
-    .collab-ctrl { display: flex; align-items: center; gap: 10px; }
-    .collab-count { font: 500 12px/1 var(--mono); color: #a8a49c; font-variant-numeric: tabular-nums; margin-right: 4px; }
-    .jr-wrap { margin-top: 34px; display: grid; gap: 22px; }
-    @media (min-width: 960px) { .jr-wrap { grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: stretch; } }
-    .jr-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-    .jr-rail::-webkit-scrollbar { display: none; }
-    @media (min-width: 960px) { .jr-rail { flex-direction: column; justify-content: space-between; overflow: visible; padding-bottom: 0; } }
-    .jr-tab { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: 14px; text-align: left;
-      background: #11100e; border: 1px solid rgba(255,255,255,.09); color: #a8a49c; font: inherit; cursor: pointer;
-      transition: border-color .25s ease, background-color .25s ease, color .25s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
-    .jr-tab b { font: 600 11px/1 var(--mono); color: #6f6b64; }
-    .jr-tab span { font-size: 14px; font-weight: 650; white-space: nowrap; }
-    .jr-tab:hover { border-color: rgba(255,255,255,.28); color: #f2efe9; }
-    .jr-tab.on { background: rgba(212,246,101,.09); border-color: rgba(212,246,101,.55); color: #f2efe9; transform: translateX(3px); }
-    .jr-tab.on b { color: #d4f665; }
-    @media (max-width: 959px) { .jr-tab.on { transform: none; } }
-    .jr-stage { position: relative; border-radius: 22px; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 15%), rgba(212,246,101,.08), transparent 72%), #12100e;
-      border: 1px solid rgba(255,255,255,.12); padding: clamp(22px, 3.4vw, 40px); overflow: hidden; }
-    .jr-slide { display: none; gap: 24px; animation: jr-in .45s cubic-bezier(.16,1,.3,1); }
-    .jr-slide.on { display: grid; }
-    @keyframes jr-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .jr-slide-head { display: grid; gap: 12px; max-width: 52ch; }
-    .jr-kicker { font: 600 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #d4f665; }
-    .jr-slide h3 { font-size: clamp(26px, 3vw, 42px); font-weight: 800; font-stretch: 82%; letter-spacing: -.025em; line-height: 1.06; color: #f2efe9; }
-    .jr-story { font-size: 16px; line-height: 1.6; color: #c4bfb6; }
+    /* ---------- Collaborations Journey: pinned horizontal scroll across 4 full-stage panels ---------- */
+    .collab { position: relative; border-top: 1px solid rgba(255,255,255,.08); }
+    .jr-runway { position: relative; }
+    .jr-pin { position: relative; overflow: hidden; padding: clamp(56px, 7vw, 84px) 0 clamp(40px, 5vw, 64px); }
+    @media (min-width: 768px) {
+      .jr-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 72px 0 28px; }
+    }
+    .jr-head { width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: clamp(22px, 3vh, 34px); }
+    .collab-head { display: grid; gap: 10px; max-width: 44rem; }
+    .collab-head h2 { font-size: clamp(32px, 4.4vw, 64px); line-height: .94; font-weight: 800; font-stretch: 78%; letter-spacing: -.035em; }
+    .jr-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .jr-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jr-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; cursor: pointer; font: inherit;
+      background: #12100e; border: 1px solid rgba(255,255,255,.12); color: #a8a49c;
+      font-size: 12.5px; font-weight: 600; transition: border-color .22s ease, color .22s ease, background-color .22s ease; }
+    .jr-pill b { font: 600 11px/1 var(--mono); color: #6f6b64; }
+    .jr-pill:hover { border-color: rgba(255,255,255,.32); color: #f2efe9; }
+    .jr-pill.on { background: rgba(212,246,101,.1); border-color: rgba(212,246,101,.52); color: #f2efe9; }
+    .jr-pill.on b { color: #d4f665; }
+    .jr-arrows { display: inline-flex; align-items: center; gap: 8px; }
+    .jr-count { font: 500 12px/1 var(--mono); color: #a8a49c; font-variant-numeric: tabular-nums; min-width: 5ch; text-align: center; }
+    .jr-stage { position: relative; }
+    .jr-track { display: flex; align-items: stretch; gap: clamp(20px, 2.8vw, 40px); padding: 0 calc(50vw - min(42vw, 620px));
+      will-change: transform; }
+    .jr-panel { position: relative; flex: none; width: min(84vw, 1240px); border-radius: 24px; overflow: hidden;
+      background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 15%), rgba(212,246,101,.09), transparent 72%), #12100e;
+      border: 1px solid rgba(255,255,255,.12); opacity: .34; transform: scale(.94);
+      transition: opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1), border-color .3s ease; }
+    .jr-panel.on { opacity: 1; transform: none; border-color: rgba(212,246,101,.36); }
+    .jr-bar { display: flex; align-items: center; gap: 12px; padding: 14px clamp(20px, 3vw, 36px); border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.025); }
+    .jr-win-title { font: 600 12px/1 var(--mono); color: #f2efe9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jr-kicker { margin-left: auto; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #d4f665; white-space: nowrap; }
+    .jr-body { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 920px) {
+      .jr-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(330px, 46svh, 450px); }
+    }
+    .jr-story-col { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+      padding: clamp(22px, 3vw, 40px); overflow: hidden; }
+    .jr-step-num { font-size: clamp(46px, 5vw, 72px); font-weight: 900; font-stretch: 72%; line-height: .85; letter-spacing: -.04em;
+      color: rgba(212,246,101,.2); user-select: none; }
+    .jr-panel h3 { font-size: clamp(22px, 2.5vw, 34px); font-weight: 800; font-stretch: 82%; letter-spacing: -.028em; line-height: 1.07; color: #f2efe9; max-width: 24ch; }
+    .jr-story { font-size: 15px; line-height: 1.6; color: #c4bfb6; max-width: 50ch; }
     .jr-metrics { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-top: 2px; }
     .jr-metrics li { padding: 6px 11px; border-radius: 8px; background: rgba(212,246,101,.09); border: 1px solid rgba(212,246,101,.28);
-      font: 500 12px/1.2 var(--mono); color: #d4f665; }
-    .jr-items { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .jr-items.single { grid-template-columns: 1fr; }
-    .jr-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px;
-      border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.09); }
-    .jr-item-copy { display: grid; gap: 4px; min-width: 0; }
-    .jr-item-copy strong { font-size: 16px; font-weight: 700; color: #f2efe9; }
-    .jr-item-copy span { font-size: 13.5px; line-height: 1.45; color: #9c978f; }
-    .jr-item-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .jr-item-acts a { font: 500 12.5px/1 var(--mono); color: #f2efe9; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.3); padding-bottom: 2px;
+      font: 500 11.5px/1.2 var(--mono); color: #d4f665; }
+    .jr-work-col { display: flex; flex-direction: column; justify-content: center; gap: 12px;
+      padding: clamp(20px, 2.8vw, 36px); border-top: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.015); }
+    @media (min-width: 920px) { .jr-work-col { border-top: 0; border-left: 1px solid rgba(255,255,255,.08); } }
+    .jr-col-label { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: #7e7a72; }
+    .jr-items { display: grid; gap: 9px; grid-template-columns: 1fr; }
+    .jr-item { display: flex; align-items: center; gap: 13px; padding: 11px 14px; border-radius: 13px;
+      background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.09); transition: border-color .2s ease, background-color .2s ease; }
+    .jr-item:hover { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.045); }
+    .jr-thumb { position: relative; flex: none; width: 66px; height: 48px; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,.16);
+      background: #1a1815; padding: 0; cursor: pointer; }
+    .jr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+    .jr-thumb:hover img { transform: scale(1.08); }
+    .jr-thumb-play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11,10,9,.36); color: #f2efe9; font-size: 12px;
+      transition: background-color .2s ease, color .2s ease; }
+    .jr-thumb:hover .jr-thumb-play { background: rgba(11,10,9,.18); color: #d4f665; }
+    .jr-badge { flex: none; width: 66px; height: 48px; border-radius: 9px; display: grid; place-items: center;
+      background: rgba(212,246,101,.08); border: 1px solid rgba(212,246,101,.24); color: #d4f665; font: 700 13px/1 var(--mono); letter-spacing: .04em; }
+    .jr-item-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+    .jr-item-copy { display: grid; gap: 3px; min-width: 0; }
+    .jr-item-copy strong { font-size: 15px; font-weight: 700; color: #f2efe9; }
+    .jr-item-copy span { font-size: 12.5px; line-height: 1.4; color: #9c978f; }
+    .jr-item-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+    .jr-item-acts a { font: 500 11.5px/1 var(--mono); color: #f2efe9; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.3); padding-bottom: 2px;
       transition: color .2s ease, border-color .2s ease; }
     .jr-item-acts a:hover { color: #d4f665; border-color: #d4f665; }
-    .jr-watch { border: 0; background: none; padding: 0; font: 600 12.5px/1 var(--mono); color: #d4f665; cursor: pointer; }
+    .jr-watch { border: 0; background: none; padding: 0; font: 600 11.5px/1 var(--mono); color: #d4f665; cursor: pointer; }
     .jr-watch:hover { text-decoration: underline; }
+    .jr-foot { width: 100%; margin-top: clamp(16px, 2.4vh, 26px); }
+    .jr-progress { height: 2px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .jr-progress i { display: block; height: 100%; width: 0%; background: #d4f665; }
+    @media (max-width: 767px) {
+      .jr-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 0 20px; }
+      .jr-track::-webkit-scrollbar { display: none; }
+      .jr-panel { width: calc(100vw - 40px); scroll-snap-align: center; opacity: 1; transform: none; }
+      .jr-foot { display: none; }
+      .jr-thumb, .jr-badge { width: 54px; height: 42px; }
+      .jr-kicker { display: none; }
+    }
 
     /* ---------- Marquee: what I cut, each word followed by a frame from that kind of work; scroll pushes it ---------- */
     .mq { overflow: hidden; padding: clamp(26px, 3.6vw, 46px) 0; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); }
@@ -1244,6 +1290,8 @@ function renderPage(data, origin = '') {
       letter-spacing: -.025em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
     .mq-item:nth-child(odd) { color: transparent; -webkit-text-stroke: 1.5px rgba(242,239,233,.9); }
     .mq-item .cap { width: 1.6em; height: .76em; }
+    .mq-logo { display: inline-flex; align-items: center; justify-content: center; width: .86em; height: .86em; flex: 0 0 auto; }
+    .mq-logo svg { width: 100%; height: 100%; display: block; border-radius: .18em; }
 
     /* ---------- Work: MY WORK, chapter chips, then the timeline ---------- */
     .works { position: relative; padding-top: clamp(80px, 11vw, 150px); }
@@ -1436,13 +1484,6 @@ ${renderNav('home')}
     <div class="fx-scrim" aria-hidden="true"></div>
     <h1 class="fx-name"><span class="sr">Mansib Mazumder, video editor</span><span class="fx-name-vis" aria-hidden="true">MANSIB<br />MAZUMDER</span></h1>
     <div class="wrap fx-inner">
-      <button class="fx-hud" type="button" aria-label="Cut to the next creative work in the reel">
-        <span class="fx-hud-i">01/${String(reelList.length).padStart(2, '0')}</span>
-        <span class="fx-hud-n">${escapeHtml(cleanName(reel0.name))}</span>
-        <span class="fx-hud-tc">00:00:00:00</span>
-        <span class="fx-hud-go" aria-hidden="true">Cut &#8594;</span>
-        <i class="fx-hud-bar" aria-hidden="true"></i>
-      </button>
       <div class="fx-foot">
         <div>
           <p class="fx-kicker">Mansib Mazumder &middot; Creative Works &amp; Visual Storytelling</p>
@@ -1481,7 +1522,7 @@ ${renderNav('home')}
   </section>
 
   <section class="mq" aria-label="${escapeHtml(SERVICES.map((s) => s[0]).join(', '))}">
-    <div class="mq-track" aria-hidden="true">${mqHtml}${mqHtml}</div>
+    <div class="mq-track" aria-hidden="true">${mqHalf}${mqHalf}</div>
   </section>
 
   <section class="works" id="work">
@@ -1516,21 +1557,28 @@ ${renderNav('home')}
   </section>
 
   <section class="collab" id="collaborations" aria-labelledby="collab-title">
-    <div class="wrap">
-      <div class="collab-top">
-        <div class="collab-head">
-          <p class="eyebrow">03 &middot; Who I Work With &amp; Have Worked For</p>
-          <h2 id="collab-title">How the journey unfolded.</h2>
+    <div class="jr-runway">
+      <div class="jr-pin">
+        <div class="wrap jr-head">
+          <div class="collab-head">
+            <p class="eyebrow">03 &middot; Who I Work With &amp; Have Worked For</p>
+            <h2 id="collab-title">How the journey unfolded.</h2>
+          </div>
+          <div class="jr-ctrl">
+            <nav class="jr-nav" aria-label="Jump to career chapter">${journeyNavHtml}</nav>
+            <div class="jr-arrows">
+              <button type="button" class="tl-chap" data-jr-step="-1" aria-label="Previous panel">&larr;</button>
+              <span class="jr-count">01 / 0${JOURNEY_ACTS.length}</span>
+              <button type="button" class="tl-chap" data-jr-step="1" aria-label="Next panel">&rarr;</button>
+            </div>
+          </div>
         </div>
-        <div class="collab-ctrl">
-          <span class="collab-count">01 / ${String(JOURNEY_ACTS.length).padStart(2, '0')}</span>
-          <button type="button" class="pill pill-outline pill-round" data-jr-step="-1" aria-label="Previous chapter">&larr;</button>
-          <button type="button" class="pill pill-outline pill-round" data-jr-step="1" aria-label="Next chapter">&rarr;</button>
+        <div class="jr-stage">
+          <div class="jr-track">${journeyWindowsHtml}</div>
         </div>
-      </div>
-      <div class="jr-wrap">
-        <div class="jr-rail" role="tablist" aria-label="Career chapters">${journeyTabsHtml}</div>
-        <div class="jr-stage">${journeySlidesHtml}</div>
+        <div class="wrap jr-foot">
+          <div class="jr-progress" aria-hidden="true"><i></i></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2301,9 +2349,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const hero = document.querySelector('.fx-hero');
       const canvas = hero && hero.querySelector('.fx-ascii');
       const vids = hero ? [...hero.querySelectorAll('.fx-bg')] : [];
-      const hud = hero && hero.querySelector('.fx-hud');
-      if (!canvas || vids.length < 2 || !hud || !REEL.length) return null;
-      const hudI = hud.querySelector('.fx-hud-i'), hudN = hud.querySelector('.fx-hud-n'), hudTc = hud.querySelector('.fx-hud-tc'), hudBar = hud.querySelector('.fx-hud-bar');
+      if (!canvas || vids.length < 2 || !REEL.length) return null;
       const runway = hero.closest('.hz'), inner = hero.querySelector('.fx-inner');
       let maskDirty = true, zoomAt = [0, 0];
       const gfx = Ascii(canvas, {
@@ -2360,7 +2406,6 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         lens.tx = e.clientX - r.left; lens.ty = e.clientY - r.top; lens.mouse = true;
       });
       hero.addEventListener('pointerleave', () => { lens.mouse = false; });
-      function label() { hudI.textContent = pad2(idx + 1) + '/' + pad2(REEL.length); hudN.textContent = REEL[idx].n; }
       // load the next shot into the hidden player so the cut lands on a ready frame
       function prime() {
         if (REEL.length < 2) return;
@@ -2383,7 +2428,6 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         old.pause();
         idx = (idx + 1) % REEL.length;
         shotAt = performance.now(); lastT = -1;
-        label();
         if (gfx) gfx.kick();
         play(active);
       }
@@ -2427,9 +2471,6 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         }
         if (ready) {
           if (!shotAt) shotAt = now;
-          const tc = timecode(active.currentTime);
-          if (tc !== lastTc) { hudTc.textContent = tc; lastTc = tc; }
-          hudBar.style.transform = 'scaleX(' + Math.min(1, (now - shotAt) / SHOT).toFixed(3) + ')';
           if (started && now - shotAt > SHOT - LEAD) prime();
           if (started && (pending || now - shotAt > SHOT)) cut();
         }
@@ -2441,13 +2482,11 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         if (visible) { go(); if (!raf) raf = requestAnimationFrame(frame); }
         else { active.pause(); spare.pause(); }
       }).observe(hero);
-      // click the strip, or any empty part of the hero, to cut early
-      hud.addEventListener('click', () => { started = true; go(); cut(); });
+      // click any empty part of the hero to cut early
       hero.addEventListener('click', (e) => {
         if (e.target.closest('a, button, .fx-foot')) return;
         started = true; go(); cut();
       });
-      label();
       return { start() { started = true; go(); } };
     })();
 
@@ -2478,33 +2517,101 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       if (ow) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ow.classList.add('in'); o.disconnect(); } }, { threshold: 0.25 }).observe(ow);
     })();
 
-    // ---------- Collaborations journey: 4-act interactive career storyboard ----------
+    // ---------- Collaborations journey: pinned horizontal scroll across 4 full-stage panels ----------
     (function journeyActs() {
-      const stage = document.querySelector('.jr-stage');
-      if (!stage) return;
-      const tabs = [...document.querySelectorAll('[data-jr-go]')];
-      const slides = [...stage.querySelectorAll('[data-jr-slide]')];
-      const count = document.querySelector('.collab-count');
-      let cur = 0;
+      const runway = document.querySelector('.jr-runway');
+      const pin = runway && runway.querySelector('.jr-pin');
+      const track = runway && runway.querySelector('.jr-track');
+      const panels = runway ? [...runway.querySelectorAll('.jr-panel')] : [];
+      const pills = [...document.querySelectorAll('[data-jr-go]')];
+      const countEl = runway && runway.querySelector('.jr-count');
+      const progBar = runway && runway.querySelector('.jr-progress i');
+      const prevBtn = runway && runway.querySelector('[data-jr-step="-1"]');
+      const nextBtn = runway && runway.querySelector('[data-jr-step="1"]');
+      if (!runway || !pin || !track || !panels.length) return;
 
-      function show(k) {
-        cur = (k + slides.length) % slides.length;
-        tabs.forEach((t, j) => {
-          t.classList.toggle('on', j === cur);
-          t.setAttribute('aria-selected', String(j === cur));
-        });
-        slides.forEach((s, j) => s.classList.toggle('on', j === cur));
-        if (count) count.textContent = pad2(cur + 1) + ' / ' + pad2(slides.length);
+      const wide = matchMedia('(min-width: 768px)');
+      let pinned = wide.matches, centers = [], startX = 0, span = 1, vw = 0, active = -1, visible = false, raf = 0;
+
+      function measure() {
+        pinned = wide.matches;
+        vw = pin.clientWidth;
+        centers = panels.map((p) => p.offsetLeft + p.offsetWidth / 2);
+        startX = centers[0] - vw / 2;
+        const endX = centers[panels.length - 1] - vw / 2;
+        span = Math.max(1, endX - startX);
+        runway.style.height = pinned ? Math.round(span + window.innerHeight) + 'px' : '';
+        if (!pinned) track.style.transform = '';
+      }
+      new ResizeObserver(measure).observe(track);
+      window.addEventListener('resize', measure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+      function setActive(k) {
+        if (k === active) return;
+        active = k;
+        panels.forEach((p, j) => p.classList.toggle('on', j === k));
+        pills.forEach((pl, j) => pl.classList.toggle('on', j === k));
+        if (countEl) countEl.textContent = pad2(k + 1) + ' / ' + pad2(panels.length);
+        if (prevBtn) prevBtn.disabled = k <= 0;
+        if (nextBtn) nextBtn.disabled = k >= panels.length - 1;
       }
 
-      tabs.forEach((t) => t.addEventListener('click', () => show(Number(t.dataset.jrGo))));
-      document.querySelectorAll('[data-jr-step]').forEach((b) => b.addEventListener('click', () => show(cur + Number(b.dataset.jrStep))));
-      stage.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const r = stage.getBoundingClientRect();
-        stage.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
-        stage.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+      function frame() {
+        raf = 0;
+        if (!visible) return;
+        let center, p = 0;
+        if (pinned) {
+          const r = runway.getBoundingClientRect(), run = r.height - window.innerHeight;
+          p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+          const tx = startX + p * span;
+          track.style.transform = 'translate3d(' + (-tx).toFixed(1) + 'px,0,0)';
+          center = tx + vw / 2;
+          if (progBar) progBar.style.width = (p * 100).toFixed(2) + '%';
+        } else {
+          center = track.scrollLeft + track.clientWidth / 2;
+        }
+        let best = 0, bd = Infinity;
+        for (let j = 0; j < centers.length; j++) {
+          const d = Math.abs(centers[j] - center);
+          if (d < bd) { bd = d; best = j; }
+        }
+        setActive(best);
+        raf = requestAnimationFrame(frame);
+      }
+
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible) { measure(); if (!raf) raf = requestAnimationFrame(frame); }
+      }).observe(runway);
+
+      function jumpTo(k) {
+        k = Math.max(0, Math.min(panels.length - 1, k));
+        measure();
+        if (pinned) {
+          const run = runway.offsetHeight - window.innerHeight;
+          const p = Math.min(1, Math.max(0, (centers[k] - vw / 2 - startX) / span));
+          window.scrollTo({ top: runway.getBoundingClientRect().top + window.scrollY + p * run + 2, behavior: 'smooth' });
+        } else {
+          track.scrollTo({ left: centers[k] - track.clientWidth / 2, behavior: 'smooth' });
+        }
+      }
+
+      pills.forEach((b) => b.addEventListener('click', () => jumpTo(Number(b.dataset.jrGo))));
+      if (prevBtn) prevBtn.addEventListener('click', () => jumpTo((active < 0 ? 0 : active) - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => jumpTo((active < 0 ? 0 : active) + 1));
+
+      panels.forEach((panel) => {
+        panel.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = panel.getBoundingClientRect();
+          panel.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+          panel.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+        });
       });
+
+      measure();
+      setActive(0);
     })();
 
     // ---------- Timeline: the picks as clips on an edit, in chapters; scrolling scrubs them under a fixed playhead ----------
@@ -2989,7 +3096,6 @@ function renderAboutPage(data, origin = '') {
       ],
     },
   ];
-  const heroBg = videos[0] || { id: '1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj' };
   const title = 'About — Mansib Majumder | The Craft of the Cut';
   const desc = 'THE CRAFT OF THE CUT / EST. 2021 — Mansib Majumder. Video Editor, Motion Graphics Artist, Visual Storyteller.';
 
@@ -3005,8 +3111,12 @@ function renderAboutPage(data, origin = '') {
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(desc)}" />
   <meta property="og:url" content="${escapeHtml(origin)}/about" />
-  <meta property="og:image" content="${escapeHtml(origin)}/thumb/${encodeURIComponent(heroBg.id)}?w=1280" />
+  <meta property="og:image" content="${escapeHtml(origin)}/og-preview.jpg" />
+  <meta property="og:image:width" content="1733" />
+  <meta property="og:image:height" content="908" />
+  <meta property="og:image:alt" content="Mansib Mazumder" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta name="theme-color" content="#0b0a09" />
   <link rel="icon" href="/logo.png" />
   <title>${escapeHtml(title)}</title>
@@ -3146,8 +3256,8 @@ ${renderNav('about')}
         </figure>
         <div class="ab-chapters">
           ${chapters
-            .map(
-              (c) => `
+      .map(
+        (c) => `
           <section class="ab-ch" id="${c.id}" aria-labelledby="${c.id}-h">
             <div class="ab-ch-head">
               <span class="ab-ch-num">${c.num} &nbsp;/&nbsp;</span>
@@ -3157,8 +3267,8 @@ ${renderNav('about')}
               ${c.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
             </div>
           </section>`
-            )
-            .join('')}
+      )
+      .join('')}
         </div>
       </div>
 

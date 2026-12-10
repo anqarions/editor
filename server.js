@@ -787,6 +787,13 @@ app.get('/mansib.webp', (req, res) => {
   res.set({ 'Content-Type': 'image/webp', 'Content-Length': PORTRAIT.length, 'Cache-Control': 'public, max-age=86400, s-maxage=604800' }).end(PORTRAIT);
 });
 
+// Social link preview card (Open Graph / Twitter, data/og-preview.jpg, 1733x908)
+const OG_PREVIEW = (() => { try { return fs.readFileSync(path.join(DATA_DIR, 'og-preview.jpg')); } catch { return null; } })();
+app.get('/og-preview.jpg', (req, res) => {
+  if (!OG_PREVIEW) return res.status(404).send('Not found');
+  res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': OG_PREVIEW.length, 'Cache-Control': 'public, max-age=604800, s-maxage=2592000' }).end(OG_PREVIEW);
+});
+
 // ---------------- Crawlers ----------------
 function siteOrigin(req) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
