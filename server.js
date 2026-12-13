@@ -1,13 +1,39 @@
 // Mansib Mazumder: Google Drive video grid. One file for the whole backend:
 // router, Drive crawler, stream-link resolver (Drive's own 720p transcodes), proxy routes.
 // Nothing is cached to disk except the crawl index in data/videos.json.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { Readable } = require('stream');
-const { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SITE_WORK_MAP } = require('./ui');
-// Everything the home page plays: the curated site works plus any hero picks
-const pageVideoIds = (d) => [...new Set([...homeVideos(d).map((v) => v.id), ...Object.values(PICKS).flat()])];
+const { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SITE_WORK_MAP, DEFAULT_CMS } = require('./ui');
+const auth = require('./lib/auth');
+const cms = require('./lib/cms');
+// Everything the home page plays: curated works plus hero picks
+function cmsData() {
+  return cms.loadContent(DEFAULT_CMS);
+}
+const pageVideoIds = (d) => {
+  const c = d?.cms || cmsData();
+  const picks = c.picks || PICKS;
+  return [...new Set([
+    ...homeVideos({ ...d, cms: c }).map((v) => v.id),
+    picks.heroBg,
+    ...(picks.reel || []),
+    ...(picks.capsules || []),
+    ...(picks.owFills || []),
+  ].filter(Boolean))];
+};
+function findWorkById(id) {
+  const c = cmsData();
+  const hit = (c.works || []).find((w) => w.id === id);
+  if (hit) return hit;
+  if (SITE_WORK_MAP.has(id)) return SITE_WORK_MAP.get(id);
+  const picks = c.picks || PICKS;
+  const inPicks = picks.heroBg === id || (picks.reel || []).includes(id) || (picks.capsules || []).includes(id) || (picks.owFills || []).includes(id);
+  if (inPicks) return { id, name: id };
+  return null;
+}
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -49,10 +75,35 @@ function createApp() {
     json(obj) { this.setHeader('Content-Type', 'application/json; charset=utf-8'); return this.send(JSON.stringify(obj)); },
   };
   async function readJson(req) {
-    if (!/json/.test(req.headers['content-type'] || '')) return {};
+    const ct = req.headers['content-type'] || '';
+    if (!/json/.test(ct) && !/x-www-form-urlencoded/.test(ct)) return {};
     let raw = '';
-    for await (const chunk of req) { raw += chunk; if (raw.length > 1e6) break; }
-    try { return JSON.parse(raw); } catch { return {}; }
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 2e6) return {};
+    }
+    if (/json/.test(ct)) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+    const params = Object.create(null);
+    for (const pair of raw.split('&')) {
+      const eq = pair.indexOf('=');
+      if (eq > 0) {
+        try {
+          const k = decodeURIComponent(pair.slice(0, eq).replace(/\+/g, ' '));
+          const v = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' '));
+          if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') params[k] = v;
+        } catch {
+          // ignore malformed encoding
+        }
+      }
+    }
+    return params;
   }
   async function handle(req, res) {
     Object.assign(res, proto);
@@ -68,7 +119,7 @@ function createApp() {
       } catch {
         return res.status(400).send('Bad request');
       }
-      if (method === 'POST') req.body = await readJson(req);
+      if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') req.body = await readJson(req);
       try {
         await r.handler(req, res);
       } catch (err) {
@@ -84,11 +135,512 @@ function createApp() {
     handle,
     get: add('GET'),
     post: add('POST'),
+    put: add('PUT'),
+    delete: add('DELETE'),
     listen: (port, host, cb) => http.createServer(handle).listen(port, host, cb),
   };
 }
 
 const app = createApp();
+
+// ---------------- Admin auth & CMS ----------------
+function isHttps(req) {
+  return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https' || Boolean(req.socket?.encrypted);
+}
+
+function sameOriginOk(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  if (!host) return true;
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  if (origin) {
+    try { return new URL(origin).host.toLowerCase() === host; } catch { return false; }
+  }
+  if (referer) {
+    try { return new URL(referer).host.toLowerCase() === host; } catch { return false; }
+  }
+  return true;
+}
+
+function setAdminSecurityHeaders(res, nonce) {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    Pragma: 'no-cache',
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': nonce
+      ? `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com https://drive.google.com; frame-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+      : "default-src 'self'; frame-ancestors 'none'; base-uri 'self'",
+  });
+}
+
+function adminSession(req) {
+  const cookies = auth.parseCookies(req.headers.cookie);
+  return auth.verifySessionCookie(cookies.session);
+}
+
+function adminOnly(handler, { csrf = false } = {}) {
+  return async (req, res) => {
+    setAdminSecurityHeaders(res);
+    const session = adminSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    if (csrf) {
+      if (!sameOriginOk(req)) {
+        res.status(403).json({ error: 'Cross-origin request blocked' });
+        return;
+      }
+      const token = String(req.headers['x-csrf-token'] || req.body?._csrf || '');
+      if (!auth.verifyCsrf(session, token)) {
+        res.status(403).json({ error: 'Invalid or missing CSRF token. Refresh the dashboard.' });
+        return;
+      }
+    }
+    req.admin = session;
+    await handler(req, res);
+  };
+}
+
+function cookieAttrs(req, maxAgeSec) {
+  const sec = isHttps(req) ? '; Secure' : '';
+  return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${sec}`;
+}
+
+function setSessionCookie(req, res, sessionToken) {
+  res.setHeader('Set-Cookie', `session=${sessionToken}; ${cookieAttrs(req, Math.floor(auth.SESSION_TTL / 1000))}`);
+}
+
+function clearSessionCookie(req, res) {
+  res.setHeader('Set-Cookie', `session=; ${cookieAttrs(req, 0)}`);
+}
+
+// Admin dashboard shell
+app.get('/admin', (req, res) => {
+  const session = adminSession(req);
+  if (!session) {
+    setAdminSecurityHeaders(res);
+    res.status(302).setHeader('Location', '/admin/login').end();
+    return;
+  }
+  const nonce = crypto.randomBytes(16).toString('base64');
+  setAdminSecurityHeaders(res, nonce);
+  res.type('html').send(adminDashboardHtml(nonce));
+});
+
+// Login page
+app.get('/admin/login', (req, res) => {
+  setAdminSecurityHeaders(res);
+  if (adminSession(req)) {
+    res.status(302).setHeader('Location', '/admin').end();
+    return;
+  }
+  const loginNonce = auth.createLoginNonce();
+  const sec = isHttps(req) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `csrf_login=${loginNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+  res.type('html').send(loginHtml(null, loginNonce));
+});
+
+// Login handler
+app.post('/admin/login', async (req, res) => {
+  setAdminSecurityHeaders(res);
+  const ip = auth.clientIp(req);
+  const rate = auth.checkLoginRate(ip);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfterSec));
+    const nextNonce = auth.createLoginNonce();
+    res.status(429).type('html').send(loginHtml(`Too many failed attempts. Try again in ${Math.ceil(rate.retryAfterSec / 60)} minute(s).`, nextNonce));
+    return;
+  }
+  if (!sameOriginOk(req)) {
+    res.status(403).type('html').send(loginHtml('Cross-origin login blocked.', auth.createLoginNonce()));
+    return;
+  }
+  const cookies = auth.parseCookies(req.headers.cookie);
+  const { username, password, _csrf } = req.body || {};
+  if (!auth.verifyLoginNonce(cookies.csrf_login, _csrf)) {
+    const nextNonce = auth.createLoginNonce();
+    const sec = isHttps(req) ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+    res.status(403).type('html').send(loginHtml('Login form expired. Please try again.', nextNonce));
+    return;
+  }
+  if (!username || !password || !auth.verifyAdmin(username, password)) {
+    auth.recordLoginFailure(ip);
+    const nextNonce = auth.createLoginNonce();
+    const sec = isHttps(req) ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+    res.status(401).type('html').send(loginHtml('Invalid username or password', nextNonce));
+    return;
+  }
+  auth.clearLoginFailures(ip);
+  const admin = auth.loadAdmin();
+  const sessionToken = auth.createSession(admin.username);
+  const sec = isHttps(req) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', [
+    `session=${sessionToken}; ${cookieAttrs(req, Math.floor(auth.SESSION_TTL / 1000))}`,
+    `csrf_login=; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=0${sec}`,
+  ]);
+  res.status(302).setHeader('Location', '/admin').end();
+});
+
+// Logout
+app.post('/admin/logout', (req, res) => {
+  setAdminSecurityHeaders(res);
+  const session = adminSession(req);
+  if (session) {
+    const token = String(req.headers['x-csrf-token'] || req.body?._csrf || '');
+    if (!sameOriginOk(req) || !auth.verifyCsrf(session, token)) {
+      res.status(403).send('Invalid CSRF token');
+      return;
+    }
+    const cookies = auth.parseCookies(req.headers.cookie);
+    auth.destroySession(cookies.session);
+  }
+  clearSessionCookie(req, res);
+  res.status(302).setHeader('Location', '/admin/login').end();
+});
+
+// CMS API: public read of curated works
+app.get('/api/cms/works', (req, res) => {
+  const c = cmsData();
+  res.set('Cache-Control', 'no-store').json({ works: c.works || [] });
+});
+
+// CMS API: full dashboard bootstrap
+app.get('/api/admin/bootstrap', adminOnly(async (req, res) => {
+  const admin = auth.loadAdmin();
+  const content = cmsData();
+  const drive = loadCachedVideos();
+  const driveLibrary = Array.isArray(drive?.videos)
+    ? drive.videos.map((v) => ({
+        id: v.id,
+        name: cleanName(v.name),
+        folderPath: v.folderPath || 'Other',
+        aspect: v.wide ? '16 / 9' : v.sq ? '1 / 1' : '9 / 16',
+        wide: Boolean(v.wide),
+        sq: Boolean(v.sq),
+      }))
+    : [];
+  const logo = cms.loadCustomLogo();
+  res.json({
+    user: req.admin.username,
+    csrfToken: auth.csrfTokenFor(req.admin),
+    mustChangePassword: auth.isUsingDefaultPassword(admin),
+    tokenVersion: req.admin.ver,
+    logoCustom: Boolean(logo),
+    content,
+    streamStatus: streamStatus(),
+    driveStats: {
+      totalVideos: drive?.totalVideos || 0,
+      totalFolders: drive?.totalFolders || 0,
+      crawledAt: drive?.crawledAt || null,
+      rootFolderUrl: drive?.rootFolderUrl || DEFAULT_FOLDER_URL,
+      crawlInProgress,
+    },
+    driveLibrary,
+  });
+}));
+
+// CMS API: admin list works
+app.get('/api/admin/works', adminOnly(async (req, res) => {
+  const content = cmsData();
+  res.json({ works: content.works || [] });
+}));
+
+// CMS API: create work
+app.post('/api/admin/works', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizeWork(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const item = parsed.work;
+  if (content.works.some((w) => w.id === item.id)) {
+    return res.status(409).json({ error: 'A work with this Drive ID already exists.' });
+  }
+  const now = new Date().toISOString();
+  item.createdAt = now;
+  item.updatedAt = now;
+  if (req.body?.insertAtTop) content.works.unshift(item);
+  else content.works.push(item);
+  cms.ensureCategoryExists(content, item.folderPath);
+  cms.saveContent(content);
+  warmAll([item.id]);
+  res.json({ ok: true, work: item, works: content.works, categories: content.categories, groupBlurbs: content.groupBlurbs });
+}, { csrf: true }));
+
+// CMS API: reorder works (must be before :id route)
+app.put('/api/admin/works/reorder', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids)) return res.status(400).json({ error: 'ids array required.' });
+  const byId = new Map(content.works.map((w) => [w.id, w]));
+  const next = [];
+  const seen = new Set();
+  for (const id of ids) {
+    if (byId.has(id) && !seen.has(id)) {
+      next.push(byId.get(id));
+      seen.add(id);
+    }
+  }
+  for (const w of content.works) {
+    if (!seen.has(w.id)) next.push(w);
+  }
+  content.works = next;
+  cms.saveContent(content);
+  res.json({ ok: true, works: content.works });
+}, { csrf: true }));
+
+// CMS API: update work
+app.put('/api/admin/works/:id', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const idx = content.works.findIndex((w) => w.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Work not found.' });
+  const parsed = cms.sanitizeWork({ ...content.works[idx], ...req.body, id: req.params.id });
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.works[idx] = {
+    ...parsed.work,
+    createdAt: content.works[idx].createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  cms.ensureCategoryExists(content, parsed.work.folderPath);
+  cms.saveContent(content);
+  res.json({ ok: true, work: content.works[idx], works: content.works, categories: content.categories, groupBlurbs: content.groupBlurbs });
+}, { csrf: true }));
+
+// CMS API: delete work
+app.delete('/api/admin/works/:id', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const idx = content.works.findIndex((w) => w.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Work not found.' });
+  const removed = content.works.splice(idx, 1)[0];
+  cms.saveContent(content);
+  res.json({ ok: true, work: removed, works: content.works });
+}, { csrf: true }));
+
+// CMS API: categories CRUD + reorder
+app.get('/api/admin/categories', adminOnly(async (req, res) => {
+  const content = cmsData();
+  res.json({ categories: content.categories || [] });
+}));
+
+app.post('/api/admin/categories', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const result = cms.createCategory(content, req.body);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  cms.saveContent(content);
+  res.json({ ok: true, category: result.category, categories: content.categories, groupBlurbs: content.groupBlurbs });
+}, { csrf: true }));
+
+app.put('/api/admin/categories/reorder', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const result = cms.reorderCategories(content, req.body?.names);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  cms.saveContent(content);
+  res.json({ ok: true, categories: content.categories, groupBlurbs: content.groupBlurbs });
+}, { csrf: true }));
+
+app.put('/api/admin/categories/:name', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const result = cms.updateCategory(content, req.params.name, req.body);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  cms.saveContent(content);
+  res.json({
+    ok: true,
+    category: result.category,
+    categories: content.categories,
+    works: content.works,
+    groupBlurbs: content.groupBlurbs,
+    journeyActs: content.journeyActs,
+  });
+}, { csrf: true }));
+
+app.delete('/api/admin/categories/:name', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const moveTo = req.body?.moveTo ?? new URL(req.url, 'http://x').searchParams.get('moveTo') ?? '';
+  const result = cms.deleteCategory(content, req.params.name, moveTo);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  cms.saveContent(content);
+  res.json({
+    ok: true,
+    categories: content.categories,
+    works: content.works,
+    groupBlurbs: content.groupBlurbs,
+    journeyActs: content.journeyActs,
+  });
+}, { csrf: true }));
+
+// CMS API: upload / reset site logo
+app.post('/api/admin/logo', adminOnly(async (req, res) => {
+  const saved = cms.saveCustomLogo(req.body?.dataUrl);
+  if (saved.error) return res.status(400).json({ error: saved.error });
+  const content = cmsData();
+  const logoVersion = String(Date.now());
+  content.site = { ...(content.site || {}), logoVersion };
+  cms.saveContent(content);
+  res.json({ ok: true, logoVersion, logoCustom: true, meta: saved.meta });
+}, { csrf: true }));
+
+app.post('/api/admin/logo/reset', adminOnly(async (req, res) => {
+  cms.resetCustomLogo();
+  const content = cmsData();
+  const logoVersion = String(Date.now());
+  content.site = { ...(content.site || {}), logoVersion };
+  cms.saveContent(content);
+  res.json({ ok: true, logoVersion, logoCustom: false });
+}, { csrf: true }));
+
+// CMS API: update site & hero settings
+app.put('/api/admin/site', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizeSite(req.body, DEFAULT_CMS.site);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.site = parsed.site;
+  cms.saveContent(content);
+  res.json({ ok: true, site: content.site });
+}, { csrf: true }));
+
+// CMS API: update hero picks, capsules & OW fills
+app.put('/api/admin/picks', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizePicks(req.body, DEFAULT_CMS.picks);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.picks = parsed.picks;
+  cms.saveContent(content);
+  warmAll([parsed.picks.heroBg, ...parsed.picks.reel, ...parsed.picks.capsules, ...parsed.picks.owFills]);
+  res.json({ ok: true, picks: content.picks });
+}, { csrf: true }));
+
+// CMS API: update folder blurbs (also syncs categories)
+app.put('/api/admin/blurbs', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizeGroupBlurbs(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.groupBlurbs = parsed.groupBlurbs;
+  const cats = Array.isArray(content.categories) ? [...content.categories] : cms.deriveCategories(content.works, parsed.groupBlurbs);
+  for (const c of cats) c.blurb = parsed.groupBlurbs[c.name] || '';
+  for (const [k, v] of Object.entries(parsed.groupBlurbs)) {
+    if (!cats.some((c) => c.name === k)) cats.push({ name: k, blurb: v });
+  }
+  content.categories = cats;
+  cms.saveContent(content);
+  res.json({ ok: true, groupBlurbs: content.groupBlurbs, categories: content.categories });
+}, { csrf: true }));
+
+// CMS API: update collaborations journey acts
+app.put('/api/admin/journey', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizeJourneyActs(req.body?.journeyActs ?? req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.journeyActs = parsed.journeyActs;
+  cms.saveContent(content);
+  res.json({ ok: true, journeyActs: content.journeyActs });
+}, { csrf: true }));
+
+// CMS API: update About page manifesto & chapters
+app.put('/api/admin/about', adminOnly(async (req, res) => {
+  const content = cmsData();
+  const parsed = cms.sanitizeAbout(req.body, DEFAULT_CMS.about);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  content.about = parsed.about;
+  cms.saveContent(content);
+  res.json({ ok: true, about: content.about });
+}, { csrf: true }));
+
+// CMS API: restore a section or all content to defaults
+app.post('/api/admin/reset', adminOnly(async (req, res) => {
+  const section = String(req.body?.section || '');
+  const content = cmsData();
+  const defs = JSON.parse(JSON.stringify(DEFAULT_CMS));
+  if (section === 'all') {
+    defs.categories = cms.deriveCategories(defs.works, defs.groupBlurbs);
+    const saved = cms.saveContent(defs);
+    return res.json({ ok: true, content: saved });
+  }
+  if (['works', 'picks', 'site', 'journeyActs', 'about', 'groupBlurbs', 'categories'].includes(section)) {
+    if (section === 'categories' || section === 'groupBlurbs') {
+      content.groupBlurbs = defs.groupBlurbs;
+      content.categories = cms.deriveCategories(content.works, defs.groupBlurbs);
+    } else {
+      content[section] = defs[section];
+    }
+    const saved = cms.saveContent(content);
+    return res.json({ ok: true, content: saved });
+  }
+  res.status(400).json({ error: 'Unknown section to reset.' });
+}, { csrf: true }));
+
+// Security API: update admin credentials (invalidates previous sessions, refreshes current cookie)
+app.post('/api/admin/security/credentials', adminOnly(async (req, res) => {
+  const result = auth.updateCredentials({
+    currentPassword: req.body?.currentPassword,
+    newUsername: req.body?.newUsername,
+    newPassword: req.body?.newPassword,
+  });
+  if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+  const freshToken = auth.createSession(result.username);
+  const freshSession = auth.verifySessionCookie(freshToken);
+  setSessionCookie(req, res, freshToken);
+  res.json({
+    ok: true,
+    user: result.username,
+    csrfToken: auth.csrfTokenFor(freshSession),
+    mustChangePassword: false,
+  });
+}, { csrf: true }));
+
+// Security API: revoke all sessions
+app.post('/api/admin/security/logout-all', adminOnly(async (req, res) => {
+  auth.revokeAllSessions();
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+}, { csrf: true }));
+
+// Admin HTML helpers
+function loginHtml(error, loginNonce = '') {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b0a09; color: #f2efe9; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.card { background: #12100e; padding: 34px 36px; border-radius: 16px; border: 1px solid rgba(255,255,255,.12); width: 100%; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.brand img { width: 30px; height: 30px; border-radius: 6px; background: #ffffff; padding: 3px; object-fit: contain; }
+.brand span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #a8a49c; font-weight: 600; }
+h2 { color: #d4f665; margin-bottom: 18px; font-size: 24px; letter-spacing: -.02em; }
+label { display: block; margin-bottom: 6px; font-size: 12.5px; color: #a8a49c; }
+input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: #0b0a09; color: #f2efe9; font-size: 14px; margin-bottom: 16px; }
+input:focus { outline: 2px solid #d4f665; border-color: transparent; }
+.btn { width: 100%; background: #d4f665; color: #0b0a09; border: none; padding: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+.btn:hover { background: #e9ff9d; }
+.alert { background: rgba(229,72,77,.15); border: 1px solid rgba(229,72,77,.4); color: #ffb3b3; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
+.back { display: block; margin-top: 16px; font-size: 12px; color: #8a8a8a; text-align: center; text-decoration: none; }
+.back:hover { color: #d4f665; }
+</style></head><body>
+<div class="card">
+  <div class="brand"><img src="/logo.png" alt="" /><span>Portfolio CMS</span></div>
+  <h2>Sign in</h2>
+  ${error ? `<div class="alert">${escapeHtml(error)}</div>` : ''}
+  <form method="POST" action="/admin/login">
+    <input type="hidden" name="_csrf" value="${escapeHtml(loginNonce)}" />
+    <label for="u">Username</label><input id="u" type="text" name="username" required autocomplete="username" />
+    <label for="p">Password</label><input id="p" type="password" name="password" required autocomplete="current-password" />
+    <button type="submit" class="btn">Sign in</button>
+  </form>
+  <a class="back" href="/">&larr; Return to portfolio</a>
+</div></body></html>`;
+}
+
+function adminDashboardHtml(nonce) {
+  try {
+    const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
+    return html.replace(/<script>/g, `<script nonce="${escapeHtml(nonce)}">`);
+  } catch {
+    return '<html><body>admin.html missing</body></html>';
+  }
+}
 
 // ---------------- Drive crawler ----------------
 const DEFAULT_FOLDER_URL =
@@ -627,7 +1179,8 @@ async function fetchThumb(id, w = 480) {
 app.get('/', async (req, res) => {
   try {
     const data = loadCachedVideos();
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400').type('html').send(renderPage(data, siteOrigin(req)));
+    const content = cmsData();
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300').type('html').send(renderPage({ ...data, cms: content }, siteOrigin(req)));
   } catch (err) {
     res
       .status(500)
@@ -639,7 +1192,8 @@ app.get('/', async (req, res) => {
 app.get('/about', (req, res) => {
   try {
     const data = loadCachedVideos();
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400').type('html').send(renderAboutPage(data, siteOrigin(req)));
+    const content = cmsData();
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300').type('html').send(renderAboutPage({ ...data, cms: content }, siteOrigin(req)));
   } catch (err) {
     res
       .status(500)
@@ -651,7 +1205,7 @@ app.get('/about', (req, res) => {
 app.get('/embed/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).send('Invalid video ID');
-  const video = SITE_WORK_MAP.get(id);
+  const video = findWorkById(id);
   if (!video) return res.status(404).send('Not found');
   const stream = await getStream(id, 5000);
   const f = stream ? stream.video.formatId : 'orig';
@@ -666,7 +1220,7 @@ app.get('/embed/:id', async (req, res) => {
 app.get('/api/src/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).end();
-  if (!SITE_WORK_MAP.has(id)) return res.status(404).end();
+  if (!findWorkById(id)) return res.status(404).end();
   const stream = await getStream(id, 5000);
   res.set('Cache-Control', 'no-store').json({ f: stream ? stream.video.formatId : 'orig' });
 });
@@ -675,7 +1229,7 @@ app.get('/api/src/:id', async (req, res) => {
 app.get('/thumb/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).end();
-  if (!SITE_WORK_MAP.has(id)) return res.status(404).end();
+  if (!findWorkById(id) && !adminSession(req)) return res.status(404).end();
   const want = Number(new URL(req.url, 'http://x').searchParams.get('w')) || 480;
   const w = THUMB_WIDTHS.includes(want) ? want : 480;
   const img = await fetchThumb(id, w);
@@ -693,7 +1247,7 @@ app.get('/thumb/:id', async (req, res) => {
 app.get('/media/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).send('Invalid video ID');
-  if (!SITE_WORK_MAP.has(id)) return res.status(404).send('Not found');
+  if (!findWorkById(id)) return res.status(404).send('Not found');
   const f = new URL(req.url, 'http://x').searchParams.get('f');
   const stream = f === 'orig' ? null : await getStream(id, 15000);
   if (stream) {
@@ -708,7 +1262,7 @@ app.get('/media/:id', async (req, res) => {
 app.get('/audio/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).end();
-  if (!SITE_WORK_MAP.has(id)) return res.status(404).end();
+  if (!findWorkById(id)) return res.status(404).end();
   const stream = await getStream(id);
   if (!stream || !stream.audio) return res.status(404).end();
   const ok = await proxyUpstream(req, res, stream.audio.url, stream.audio.headers, 'DRIVE-AUDIO');
@@ -769,15 +1323,23 @@ const TOUCH_ICON = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAj
 const LOGO_FILE = path.join(__dirname, 'Logo.png');
 const LOGO_BUF = (() => { try { return fs.readFileSync(LOGO_FILE); } catch { return null; } })();
 const LOGO_TYPE = LOGO_BUF && LOGO_BUF[0] === 0xff && LOGO_BUF[1] === 0xd8 ? 'image/jpeg' : 'image/png';
+function getLogoAsset() {
+  const custom = cms.loadCustomLogo();
+  if (custom) return custom;
+  if (LOGO_BUF) return { buf: LOGO_BUF, type: LOGO_TYPE };
+  return null;
+}
 app.get('/logo.png', (req, res) => {
-  if (!LOGO_BUF) return res.status(404).send('Not found');
-  res.set({ 'Content-Type': LOGO_TYPE, 'Content-Length': LOGO_BUF.length, 'Cache-Control': 'public, max-age=604800, s-maxage=2592000, immutable' }).end(LOGO_BUF);
+  const asset = getLogoAsset();
+  if (!asset) return res.status(404).send('Not found');
+  res.set({ 'Content-Type': asset.type, 'Content-Length': asset.buf.length, 'Cache-Control': 'public, max-age=0, must-revalidate' }).end(asset.buf);
 });
 for (const p of ['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/favicon.ico']) {
   app.get(p, (req, res) => {
-    const buf = LOGO_BUF || TOUCH_ICON;
-    const type = LOGO_BUF ? LOGO_TYPE : 'image/png';
-    res.set({ 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=604800, s-maxage=2592000, immutable' }).end(buf);
+    const asset = getLogoAsset();
+    const buf = asset ? asset.buf : TOUCH_ICON;
+    const type = asset ? asset.type : 'image/png';
+    res.set({ 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=0, must-revalidate' }).end(buf);
   });
 }
 
@@ -808,18 +1370,20 @@ const xml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 app.get('/robots.txt', (req, res) => {
   const o = siteOrigin(req);
   res.set('Cache-Control', 'public, s-maxage=3600').type('text/plain; charset=utf-8').send(
-    ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /audio/', 'Disallow: /__livereload', '', `Sitemap: ${o}/sitemap.xml`, ''].join('\n')
+    ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /admin/', 'Disallow: /api/', 'Disallow: /audio/', 'Disallow: /__livereload', '', `Sitemap: ${o}/sitemap.xml`, ''].join('\n')
   );
 });
 
 app.get('/sitemap.xml', (req, res) => {
   const o = siteOrigin(req);
   const data = loadCachedVideos();
-  const vids = homeVideos(data);
+  const content = cmsData();
+  const vids = homeVideos({ ...data, cms: content });
+  const blurbs = content.groupBlurbs || GROUP_BLURBS;
   const lastmod = (data?.crawledAt || new Date().toISOString()).slice(0, 10);
   const entries = vids.map((v) => {
     const cat = topFolder(v);
-    const desc = `${cat}. ${GROUP_BLURBS[cat] || 'Edited by Mansib Mazumder.'}`;
+    const desc = `${cat}. ${blurbs[cat] || GROUP_BLURBS[cat] || 'Edited by Mansib Mazumder.'}`;
     return `    <video:video>
       <video:thumbnail_loc>${xml(`${o}/thumb/${encodeURIComponent(v.id)}`)}</video:thumbnail_loc>
       <video:title>${xml(cleanName(v.name))}</video:title>
@@ -828,7 +1392,7 @@ app.get('/sitemap.xml', (req, res) => {
       <video:family_friendly>yes</video:family_friendly>
     </video:video>`;
   });
-  res.set('Cache-Control', 'public, s-maxage=3600').type('application/xml; charset=utf-8').send(`<?xml version="1.0" encoding="UTF-8"?>
+  res.set('Cache-Control', 'public, s-maxage=300').type('application/xml; charset=utf-8').send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>${xml(o)}/</loc>
@@ -850,7 +1414,9 @@ ${entries.join('\n')}
 app.get('/llms.txt', (req, res) => {
   const o = siteOrigin(req);
   const data = loadCachedVideos();
-  const vids = homeVideos(data);
+  const content = cmsData();
+  const vids = homeVideos({ ...data, cms: content });
+  const blurbs = content.groupBlurbs || GROUP_BLURBS;
   const groups = new Map();
   for (const v of vids) {
     const c = topFolder(v);
@@ -858,9 +1424,9 @@ app.get('/llms.txt', (req, res) => {
     groups.get(c).push(v);
   }
   const lines = [
-    '# Mansib Mazumder',
+    `# ${content.site?.brandName || 'Mansib Mazumder'}`,
     '',
-    `> ${META_DESC(vids.length)}`,
+    `> ${content.site?.metaDesc || META_DESC(vids.length)}`,
     '',
     `A single-page video editing portfolio featuring ${vids.length} selected works across ${groups.size} categories.`,
     '',
@@ -874,28 +1440,32 @@ app.get('/llms.txt', (req, res) => {
   ];
   for (const [cat, list] of groups) {
     lines.push(`### ${cat} (${list.length})`, '');
-    if (GROUP_BLURBS[cat]) lines.push(GROUP_BLURBS[cat], '');
+    const b = blurbs[cat] || GROUP_BLURBS[cat];
+    if (b) lines.push(b, '');
     for (const v of list) lines.push(`- [${cleanName(v.name)}](${o}/embed/${encodeURIComponent(v.id)})`);
     lines.push('');
   }
   lines.push('## Optional', '', `- [Sitemap](${o}/sitemap.xml)`, `- [Robots](${o}/robots.txt)`, '');
-  res.set('Cache-Control', 'public, s-maxage=3600').type('text/plain; charset=utf-8').send(lines.join('\n'));
+  res.set('Cache-Control', 'public, s-maxage=300').type('text/plain; charset=utf-8').send(lines.join('\n'));
 });
 
 app.get('/api/status', (req, res) => {
   res.json(streamStatus());
 });
 
-app.post('/api/crawl', async (req, res) => {
+app.post('/api/crawl', adminOnly(async (req, res) => {
   if (process.env.VERCEL) return res.status(404).end();
   if (crawlInProgress) {
     return res.status(409).json({ error: 'A crawl is already in progress.' });
   }
+  const folderUrl = String(req.body?.url || DEFAULT_FOLDER_URL).trim();
+  if (!/^https:\/\/drive\.google\.com\/drive\/(u\/\d+\/)?folders\/[a-zA-Z0-9_-]{8,128}/.test(folderUrl)) {
+    return res.status(400).json({ error: 'Folder URL must be a valid https://drive.google.com/drive/folders/... link.' });
+  }
   crawlInProgress = true;
   try {
-    const folderUrl = req.body?.url || DEFAULT_FOLDER_URL;
     const result = await crawlGoogleDrive(folderUrl);
-    warmAll(pageVideoIds(result));
+    warmAll(pageVideoIds({ ...result, cms: cmsData() }));
     res.json({
       ok: true,
       totalVideos: result.totalVideos,
@@ -907,11 +1477,17 @@ app.post('/api/crawl', async (req, res) => {
   } finally {
     crawlInProgress = false;
   }
-});
+}, { csrf: true }));
 
 async function start() {
+  const boot = auth.bootstrapAdmin();
+  if (boot.created && boot.initialPassword) {
+    console.log(`[admin] First-run account "${boot.admin.username}" created with one-time password: ${boot.initialPassword}`);
+    console.log('[admin] Please change this password immediately in Admin -> Site, SEO & Security.');
+  }
+  const content = cmsData();
   const data = loadCachedVideos();
-  warmAll(pageVideoIds(data)); // resolve stream links in RAM (metadata only, no video download)
+  warmAll(pageVideoIds({ ...data, cms: content })); // resolve stream links in RAM (metadata only, no video download)
   app.listen(PORT, HOST, () => {
     console.log(`[server] Mansib Mazumder running on http://localhost:${PORT} (bound to ${HOST})`);
   });

@@ -169,18 +169,21 @@ const SHARE_TEXT = 'Mansib Mazumder, video editing portfolio';
 
 function renderFooter(data) {
   const videos = data?.videos || [];
+  const site = data?.cms?.site || {};
+  const email = site.contactEmail || CONTACT_EMAIL;
+  const brand = site.brandName || 'Mansib Mazumder';
   const shareUrl = (data?.origin || '') + (data?.page === 'about' ? '/about' : '/');
   const p = data?.page === 'about' ? '/' : '';
   const folders = data?.totalFolders || 0;
   const words = (line, start) =>
     line.split(' ').map((w, i) => `<span class="w" style="--i:${start + i}">${esc(w)}</span>`).join(' ');
-  const line1 = 'Have a cut in mind?';
-  const line2 = "Let's put it together.";
-  const mailChars = [...CONTACT_EMAIL].map((ch, i) => `<span class="c" style="--i:${i}"><span>${esc(ch)}</span></span>`).join('');
+  const line1 = site.footerLine1 || 'Have a cut in mind?';
+  const line2 = site.footerLine2 || "Let's put it together.";
+  const mailChars = [...email].map((ch, i) => `<span class="c" style="--i:${i}"><span>${esc(ch)}</span></span>`).join('');
   let li = 0;
   const item = (inner) => `<li style="--i:${li++}">${inner}</li>`;
   let n = 0;
-  const mark = [...'Mansib Mazumder']
+  const mark = [...brand]
     .map((ch) =>
       ch === ' '
         ? '<span class="sp"></span>'
@@ -197,7 +200,7 @@ function renderFooter(data) {
       <div class="ft-sheet">
         <div class="ft-top">
           <p class="ft-ask"><span class="ln">${words(line1, 0)}</span><span class="ln">${words(line2, line1.split(' ').length)}</span></p>
-          <span class="ft-mag"><a class="ft-mail" href="mailto:${esc(CONTACT_EMAIL)}" data-email="${esc(CONTACT_EMAIL)}" aria-label="Email ${esc(CONTACT_EMAIL)}">${mailChars}<i class="ul" aria-hidden="true"></i></a></span>
+          <span class="ft-mag"><a class="ft-mail" href="mailto:${esc(email)}" data-email="${esc(email)}" aria-label="Email ${esc(email)}">${mailChars}<i class="ul" aria-hidden="true"></i></a></span>
         </div>
         <nav class="ft-cols" aria-label="Footer">
           <div class="ft-col">
@@ -231,7 +234,7 @@ function renderFooter(data) {
           </div>
         </nav>
         <div class="ft-base">
-          <span class="ft-brand"><img class="ft-logo" src="/logo.png" width="38" height="38" alt="" /><span>&copy; ${new Date().getFullYear()} Mansib Mazumder</span></span>
+          <span class="ft-brand"><img class="ft-logo" src="/logo.png${site.logoVersion ? '?v=' + encodeURIComponent(site.logoVersion) : ''}" width="38" height="38" alt="" /><span>&copy; ${new Date().getFullYear()} ${esc(brand)}</span></span>
           <button class="ft-up" type="button">Back to top <span class="arr" aria-hidden="true">&uarr;</span></button>
         </div>
         <div class="ft-mark" aria-hidden="true"><span class="ft-mark-in">${mark}</span></div>
@@ -417,8 +420,10 @@ function rollLetters(label) {
   return [...label].map((ch, i) => `<span class="ch" style="--i:${i}">${esc(ch)}</span>`).join('');
 }
 
-function renderNav(page = 'home') {
+function renderNav(page = 'home', site = {}) {
   const p = page === 'about' ? '/' : '';
+  const email = site?.contactEmail || CONTACT_EMAIL;
+  const brand = site?.brandName || 'Mansib Mazumder';
   const links = [
     ['About', '/about', page === 'about' ? ' aria-current="page"' : ''],
     ['Work', `${p}#work`, ''],
@@ -428,13 +433,13 @@ function renderNav(page = 'home') {
   return `
   <nav class="nv" aria-label="Main">
     <div class="nv-bar">
-      <a class="nv-logo" href="${page === 'about' ? '/' : '#top'}" aria-label="Mansib Mazumder, ${page === 'about' ? 'home' : 'back to top'}"><img class="nv-mark" src="/logo.png" width="34" height="34" alt="" /></a>
+      <a class="nv-logo" href="${page === 'about' ? '/' : '#top'}" aria-label="${esc(brand)}, ${page === 'about' ? 'home' : 'back to top'}"><img class="nv-mark" src="/logo.png${site?.logoVersion ? '?v=' + encodeURIComponent(site.logoVersion) : ''}" width="34" height="34" alt="" /></a>
       <ul class="nv-links">
         ${links.map(([label, href, extra]) => `<li><a class="nv-link" href="${esc(href)}"${extra}><span class="nv-sr">${esc(label)}</span><span aria-hidden="true">${rollLetters(label)}</span></a></li>`).join('')}
       </ul>
-      <button class="nv-mail" type="button" data-s="0" data-email="${esc(CONTACT_EMAIL)}" aria-label="Copy email address ${esc(CONTACT_EMAIL)}">
+      <button class="nv-mail" type="button" data-s="0" data-email="${esc(email)}" aria-label="Copy email address ${esc(email)}">
         <span class="nv-stack" aria-hidden="true">
-          <span>${esc(CONTACT_EMAIL)}</span>
+          <span>${esc(email)}</span>
           <span>Copy this email</span>
           <span><svg class="nv-check" viewBox="0 0 16 16" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>Copied</span>
         </span>
@@ -795,8 +800,10 @@ const OW_FILLS = [
   '1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR', // Nadir Cinematic 1st
   '1MitEQLi62ZBiF99d3woo6xmW1-zktf-P', // Touchable AI 6th
 ];
-// Strictly these 22 curated works, in display order
-function homeVideos() {
+// Strictly curated works, in display order (overridden by CMS when present)
+function homeVideos(data) {
+  const cms = data?.cms?.works ?? data?.cmsWorks?.works ?? data?.cmsWorks;
+  if (Array.isArray(cms) && cms.length > 0) return cms;
   return SITE_WORKS;
 }
 
@@ -927,6 +934,103 @@ const DOT_WORDS = ['Personal', 'thoughts', 'cut', 'into', 'living', 'motion'];
 const PAGE_TITLE = 'Mansib Mazumder | Video Editor & Visual Storyteller';
 const META_DESC = (n) => `Mansib Mazumder, video editor. Starting from personal Creative Works into collaborations with Luca Maxim, Nadir OTG, Touchable AI, BlackHarbor, Somerset Street, QuickHealthDoctors, and more (${n} selected works).`;
 
+const DEFAULT_SITE = {
+  brandName: 'Mansib Mazumder',
+  heroNameTop: 'MANSIB',
+  heroNameBottom: 'MAZUMDER',
+  heroEyebrow: 'Mansib Mazumder · Creative Works & Visual Storytelling',
+  heroLead: 'First, the',
+  heroEm: 'thoughts',
+  heroTail: 'behind the cut.',
+  heroPrimaryCta: 'Enter Creative Works',
+  heroSecondaryCta: 'Explore Work',
+  creativeKicker: 'Creative Works',
+  creativeSub: 'A quiet space for my own thoughts',
+  creativeCta: 'Continue into work',
+  workEyebrow: '02 · Selected Work',
+  collabEyebrow: '03 · Who I Work With & Have Worked For',
+  collabTitle: 'How the journey unfolded.',
+  contactEmail: CONTACT_EMAIL,
+  footerLine1: 'Have a cut in mind?',
+  footerLine2: "Let's put it together.",
+  pageTitle: PAGE_TITLE,
+  metaDesc: '',
+  services: SERVICES.map(([label, _id, logo]) => ({ label, logo })),
+  stickers: CLIENT_STICKERS.map(([label, color, rot, x, y, parallax]) => ({ label, color, rot, x, y, parallax })),
+  dotWords: DOT_WORDS,
+};
+
+const DEFAULT_ABOUT = {
+  est: 'THE CRAFT OF THE CUT     /     EST. 2021',
+  name: 'MANSIB MAJUMDER',
+  roles: 'VIDEO EDITOR · MOTION GRAPHICS ARTIST · VISUAL STORYTELLER',
+  quote: 'Your footage is the stone. I am the chisel.',
+  captionName: 'Mansib Majumder',
+  captionSub: 'Est. 2021',
+  closingLine: 'I turn scattered hours into something people cannot look away from.',
+  closingCta: 'LET US CREATE BEAUTY.',
+  title: 'About | Mansib Majumder | The Craft of the Cut',
+  desc: 'THE CRAFT OF THE CUT / EST. 2021 · Mansib Majumder. Video Editor, Motion Graphics Artist, Visual Storyteller.',
+  chapters: [
+    {
+      id: 'ch-1',
+      num: '01',
+      title: 'THE EYE',
+      paragraphs: [
+        'A niche audience of mine has come to regard me as one of the coolest video editors around. I consider that a privilege, and a responsibility to keep getting better.',
+        'Since 2021, I have maintained one particular discipline: to watch until a thing reveals its joints, and to cut precisely there. I believe a film is a body, with a skeleton of time and sinews of rhythm. I study where it bends, where it breathes, and where it ought to move. I have been fortunate to develop an instinct for colour chemistry, motion and visual composition.',
+        'My trade is the ordering of the unordered. Raw hours arrive like scattered stones; I return them as something coherent, deliberate and worth crossing a threshold for.',
+      ],
+    },
+    {
+      id: 'ch-2',
+      num: '02',
+      title: 'THE WORK',
+      paragraphs: [
+        'Creators with considerable audiences, among them Luca Maxim and Nadir On The Go, have entrusted me with their footage and found their own voices rendered more legibly through my work. It has been my privilege to collaborate with professionals across both short-term and long-term engagements. Beyond the creator economy, my work has extended to traders, interior designers and real estate professionals.',
+        'Wherever I have been entrusted with a feed, I have sought to give it a pulse. Where reach was wanting, I worked towards generating engagement; where engagement existed, I sought to translate it into tangible commercial value and revenue.',
+      ],
+    },
+    {
+      id: 'ch-3',
+      num: '03',
+      title: 'THE INDEPENDENT COURSE',
+      paragraphs: [
+        'I was among the founders of Algrowvert, where I helped build a house of craft in the digital realm, starting from virtually bare ground. I have since departed its walls to pursue a more independent course, refining myself as a solopreneur. There is something of the wanderer in this arrangement: unhoused, unhurried, and answerable, above all, to the frame.',
+        'I pursued motion graphics with an almost unreasonable intensity. There were stretches when eating and sleeping seemed incidental to the work, and I would spend two or three consecutive days immersed in the intricacies of a composition. I wanted to understand not merely how things moved, but why a particular movement felt right.',
+      ],
+    },
+    {
+      id: 'ch-4',
+      num: '04',
+      title: 'THE STANDARD',
+      paragraphs: [
+        'Over the past year, working independently has afforded me considerable growth. I have become increasingly deliberate about the relationship between a task, its intended audience and the result it ought to produce.',
+        'I measure. I discard. I reconsider. I begin again.',
+        'I am wary of the notion that an artist eventually arrives at a definitive peak. There is always a finer cut, a more discerning use of colour, a better rhythm, a detail previously overlooked. The artist in me remains somewhat dissatisfied, and I have learnt to regard that dissatisfaction as a useful companion.',
+      ],
+    },
+    {
+      id: 'ch-5',
+      num: '05',
+      title: 'THE INVITATION',
+      paragraphs: [
+        'My notebook remains open.',
+        'Bring me what you cannot yet articulate. I believe attention is a valuable currency, and I intend to make every second of it worth spending.',
+      ],
+    },
+  ],
+};
+
+const DEFAULT_CMS = {
+  works: SITE_WORKS,
+  picks: { ...PICKS, capsules: FEAT_CAPS, owFills: OW_FILLS },
+  site: DEFAULT_SITE,
+  journeyActs: JOURNEY_ACTS,
+  about: DEFAULT_ABOUT,
+  groupBlurbs: GROUP_BLURBS,
+};
+
 const LANDSCAPE_FOLDERS = new Set(['Chinese Time Luca Maxim']);
 const topFolder = (v) => String(v?.folderPath || 'Other');
 const cleanName = (n) => {
@@ -939,30 +1043,47 @@ const cleanName = (n) => {
 };
 
 function renderPage(data, origin = '') {
+  const cms = data?.cms || {};
+  const site = { ...DEFAULT_SITE, ...(cms.site || {}) };
+  const picks = { ...DEFAULT_CMS.picks, ...(cms.picks || {}) };
+  const blurbsMap = { ...GROUP_BLURBS, ...(cms.groupBlurbs || {}) };
+  const journeyActs = Array.isArray(cms.journeyActs) && cms.journeyActs.length ? cms.journeyActs : JOURNEY_ACTS;
+  const dotWords = Array.isArray(site.dotWords) && site.dotWords.length === 6 ? site.dotWords : DOT_WORDS;
+  const servicesList = Array.isArray(site.services) && site.services.length ? site.services : DEFAULT_SITE.services;
+  const stickersList = Array.isArray(site.stickers) && site.stickers.length ? site.stickers : DEFAULT_SITE.stickers;
+
   const videos = homeVideos(data);
   const byId = new Map(videos.map((v) => [v.id, v]));
-  const heroBg = byId.get(PICKS.heroBg) || videos[0];
-  const reelList = PICKS.reel.map((id) => byId.get(id)).filter(Boolean);
+  const heroBg = byId.get(picks.heroBg) || videos[0];
+  const reelList = (Array.isArray(picks.reel) ? picks.reel : PICKS.reel).map((id) => byId.get(id)).filter(Boolean);
   if (!reelList.length && heroBg) reelList.push(heroBg);
   const reelJson = JSON.stringify(reelList.map((v) => ({ id: v.id, n: cleanName(v.name) }))).replace(/</g, '\\u003c');
-  const reel0 = reelList[0] || heroBg;
+  const reel0 = reelList[0] || heroBg || { id: PICKS.heroBg, name: 'Showreel' };
   const coreList = reelList.map((v) => ({ id: v.id, n: cleanName(v.name) }));
   const coreJson = JSON.stringify(coreList).replace(/</g, '\\u003c');
 
-  // Opening Creative Works showcase: lead strictly with the 4 personal Creative Works
+  // Opening Creative Works showcase: lead strictly with the personal Creative Works
   const featured = videos.filter((v) => topFolder(v) === 'Creative Works');
   while (featured.length < 3 && videos[featured.length]) featured.push(videos[featured.length]);
+  if (!featured.length && reel0) featured.push(reel0);
 
-  // All 22 works remain in LIB for the viewer/editor; the Work timeline focuses on the 8 client/project chapters
+  // All curated works remain in LIB for the viewer/editor; the Work timeline focuses on client/project chapters
   const allFoldersCount = new Set(videos.map(topFolder)).size;
   const timelineVideos = videos.filter((v) => topFolder(v) !== 'Creative Works');
 
-  const groupOrder = [];
   const groupMap = new Map();
   for (const v of timelineVideos) {
     const f = topFolder(v);
-    if (!groupMap.has(f)) { groupMap.set(f, []); groupOrder.push(f); }
+    if (!groupMap.has(f)) groupMap.set(f, []);
     groupMap.get(f).push(v);
+  }
+  const catOrder = Array.isArray(cms.categories) ? cms.categories.map((c) => c?.name).filter(Boolean) : [];
+  const groupOrder = [];
+  for (const name of catOrder) {
+    if (groupMap.has(name) && !groupOrder.includes(name)) groupOrder.push(name);
+  }
+  for (const name of groupMap.keys()) {
+    if (!groupOrder.includes(name)) groupOrder.push(name);
   }
   const folders = groupOrder;
   const ordered = groupOrder.flatMap((f) => groupMap.get(f));
@@ -994,15 +1115,16 @@ function renderPage(data, origin = '') {
   let wi = 0;
   const word = (w) => `<span class="w" style="--i:${wi++}">${escapeHtml(w)}</span>`;
   const capsule = (id) => `<span class="cap w" style="--i:${wi++};--img:url('${thumb(id, 480)}')" aria-hidden="true"></span>`;
-  const statementHtml = [word('Personal'), capsule(FEAT_CAPS[0]), word('thoughts'), word('cut'), word('into'), capsule(FEAT_CAPS[1]), word('living'), word('motion.')].join(' ');
-  const journeyNavHtml = JOURNEY_ACTS.map(
+  const caps = Array.isArray(picks.capsules) && picks.capsules.length >= 2 ? picks.capsules : FEAT_CAPS;
+  const statementHtml = [word(dotWords[0]), capsule(caps[0]), word(dotWords[1]), word(dotWords[2]), word(dotWords[3]), capsule(caps[1]), word(dotWords[4]), word(`${dotWords[5]}.`)].join(' ');
+  const journeyNavHtml = journeyActs.map(
     (a, idx) => `<button type="button" class="jr-pill${idx === 0 ? ' on' : ''}" data-jr-go="${idx}"><b>${escapeHtml(a.step)}</b><span>${escapeHtml(a.label)}</span></button>`
   ).join('');
-  const journeyWindowsHtml = JOURNEY_ACTS.map(
+  const journeyWindowsHtml = journeyActs.map(
     (a, idx) => `
         <article class="jr-panel${idx === 0 ? ' on' : ''}" data-jr-idx="${idx}">
           <header class="jr-bar">
-            <span class="jr-win-title">${escapeHtml(a.step)} / 0${JOURNEY_ACTS.length} &middot; ${escapeHtml(a.label)}</span>
+            <span class="jr-win-title">${escapeHtml(a.step)} / ${String(journeyActs.length).padStart(2, '0')} &middot; ${escapeHtml(a.label)}</span>
             <span class="jr-kicker">${escapeHtml(a.kicker)}</span>
           </header>
           <div class="jr-body">
@@ -1010,18 +1132,18 @@ function renderPage(data, origin = '') {
               <div class="jr-step-num" aria-hidden="true">${escapeHtml(a.step)}</div>
               <h3>${escapeHtml(a.title)}</h3>
               ${a.story ? `<p class="jr-story">${escapeHtml(a.story)}</p>` : ''}
-              ${a.metrics.length ? `<ul class="jr-metrics">${a.metrics.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>` : ''}
+              ${Array.isArray(a.metrics) && a.metrics.length ? `<ul class="jr-metrics">${a.metrics.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>` : ''}
             </div>
             <div class="jr-work-col">
-              <span class="jr-col-label">${a.items.length > 1 ? `Client Roster &middot; ${a.items.length} Studios` : 'Featured Partnership'}</span>
+              <span class="jr-col-label">${(a.items || []).length > 1 ? `Client Roster &middot; ${a.items.length} Studios` : 'Featured Partnership'}</span>
               <div class="jr-items">
-                ${a.items
+                ${(a.items || [])
         .map((it) => {
           const chapVids = it.chapter ? groupMap.get(it.chapter) || [] : [];
           const lead = chapVids[0];
           const preview = lead
             ? `<button type="button" class="jr-thumb" data-open="${escapeHtml(lead.id)}" aria-label="Play ${escapeHtml(it.name)} sample cut"><img src="${thumb(lead.id, 320)}" alt="" loading="lazy" /><span class="jr-thumb-play" aria-hidden="true">&#9656;</span></button>`
-            : `<span class="jr-badge" aria-hidden="true">${escapeHtml(it.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join(''))}</span>`;
+            : `<span class="jr-badge" aria-hidden="true">${escapeHtml(String(it.name || '').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join(''))}</span>`;
           return `<div class="jr-item">
                     ${preview}
                     <div class="jr-item-main">
@@ -1030,7 +1152,7 @@ function renderPage(data, origin = '') {
                         <span>${escapeHtml(it.role)}</span>
                       </div>
                       <div class="jr-item-acts">
-                        ${it.links.map(([lbl, href]) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} &#8599;</a>`).join('')}
+                        ${(it.links || []).map(([lbl, href]) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} &#8599;</a>`).join('')}
                         ${it.chapter ? `<button type="button" class="jr-watch" data-jump-cat="${escapeHtml(it.chapter)}">Watch ${chapVids.length ? chapVids.length + ' ' : ''}cut${chapVids.length === 1 ? '' : 's'} &rarr;</button>` : ''}
                       </div>
                     </div>
@@ -1042,17 +1164,24 @@ function renderPage(data, origin = '') {
           </div>
         </article>`
   ).join('');
-  const mqHtml = SERVICES.map(([label, _id, logo]) => `<span class="mq-item">${escapeHtml(label)}<span class="mq-logo" aria-hidden="true">${SKILL_LOGOS[logo]}</span></span>`).join('');
+  const mqHtml = servicesList.map((s) => {
+    const label = Array.isArray(s) ? s[0] : s.label;
+    const logoKey = Array.isArray(s) ? s[2] : s.logo;
+    const logoSvgStr = SKILL_LOGOS[logoKey] || '';
+    return `<span class="mq-item">${escapeHtml(label)}${logoSvgStr ? `<span class="mq-logo" aria-hidden="true">${logoSvgStr}</span>` : ''}</span>`;
+  }).join('');
   const mqHalf = mqHtml + mqHtml;
   let fillK = 0;
+  const owFills = Array.isArray(picks.owFills) && picks.owFills.length ? picks.owFills : OW_FILLS;
   const myWork = [...'MY WORK']
     .map((ch, i) => {
       if (ch === ' ') return '<span class="ow-sp"> </span>';
-      const fid = OW_FILLS[fillK++ % OW_FILLS.length];
+      const fid = owFills[fillK++ % owFills.length];
       return `<span class="ow-l" data-fill="${escapeHtml(fid)}" style="--i:${i};--r0:${[-28, 18, -12, 0, 24, -20, 14, -30][i]}deg;--img:url('/thumb/${encodeURIComponent(fid)}?w=480')">${ch}</span>`;
     })
     .join('');
-  const stickers = CLIENT_STICKERS.map(([label, c, r, x, y, p], k) => {
+  const stickers = stickersList.map((st, k) => {
+    const [label, c, r, x, y, p] = Array.isArray(st) ? st : [st.label, st.color, st.rot, st.x, st.y, st.parallax];
     const fx = Math.round((x < 50 ? -1 : 1) * (80 + k * 18));
     const fy = Math.round((y < 50 ? -1 : 1) * (60 + k * 10));
     return `<span class="ow-st" style="--x:${x}%;--y:${y}%;--r:${r}deg;--c:${c};--k:${k};--p:${p};--fx:${fx}px;--fy:${fy}px"><span class="ow-st-pop"><span class="ow-st-in">${escapeHtml(label)}</span></span></span>`;
@@ -1068,28 +1197,31 @@ function renderPage(data, origin = '') {
         </button>`;
   };
 
+  const pageTitle = site.pageTitle || PAGE_TITLE;
+  const metaDesc = site.metaDesc || META_DESC(videos.length);
+  const logoQ = site.logoVersion ? '?v=' + encodeURIComponent(site.logoVersion) : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-name" content="Mansib Mazumder" />
-  <meta name="description" content="${escapeHtml(META_DESC(videos.length))}" />
+  <meta name="application-name" content="${escapeHtml(site.brandName)}" />
+  <meta name="description" content="${escapeHtml(metaDesc)}" />
   <link rel="canonical" href="${escapeHtml(origin)}/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="${escapeHtml(PAGE_TITLE)}" />
-  <meta property="og:description" content="${escapeHtml(META_DESC(videos.length))}" />
+  <meta property="og:title" content="${escapeHtml(pageTitle)}" />
+  <meta property="og:description" content="${escapeHtml(metaDesc)}" />
   <meta property="og:url" content="${escapeHtml(origin)}/" />
   <meta property="og:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta property="og:image:width" content="1733" />
   <meta property="og:image:height" content="908" />
-  <meta property="og:image:alt" content="Mansib Mazumder" />
+  <meta property="og:image:alt" content="${escapeHtml(site.brandName)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta name="theme-color" content="#0b0a09" />
-  <link rel="icon" href="/logo.png" />
-  <title>${escapeHtml(PAGE_TITLE)}</title>
-  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <link rel="icon" href="/logo.png${logoQ}" />
+  <title>${escapeHtml(pageTitle)}</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png${logoQ}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
@@ -1128,7 +1260,7 @@ function renderPage(data, origin = '') {
     .hz { position: relative; height: 270svh; }
     @media (max-width: 767px) { .hz { height: 200svh; } }
     .fx-hero { position: sticky; top: 0; height: 100svh; min-height: 520px; isolation: isolate; overflow: hidden; background: #0b0a09; color: #ffffff; }
-    .fx-bg { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 65% 45%; }
+    .fx-bg { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 65% 45%; filter: grayscale(1); }
     .fx-bg.on { z-index: -3; }
     .fx-ascii { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
     .fx-ascii.on { opacity: 1; }
@@ -1178,7 +1310,7 @@ function renderPage(data, origin = '') {
     .feat.sparked .spark-panel[data-slot="2"] { animation: river-bob 6.8s ease-in-out -4.6s infinite alternate; }
     @keyframes river-bob { from { translate: 0 -6px; } to { translate: 0 8px; } }
     html.js .feat:not(.sparked) .spark-panel { transform: scale(.2); }
-    .spark-panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+    .spark-panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); transition: transform .6s cubic-bezier(.16,1,.3,1); }
     .spark-panel:hover video { transform: scale(1.06); }
     .spark-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000000 0%, rgba(0,0,0,.15) 45%, transparent 70%); }
     .spark-cap { position: absolute; left: 12%; right: 12%; top: 58%; display: grid; gap: 8px; justify-items: start; }
@@ -1475,21 +1607,21 @@ ${NAV_CSS}
   </style>
 </head>
 <body>
-${renderNav('home')}
+${renderNav('home', site)}
   <div class="hz" id="top">
   <section class="fx-hero" aria-label="Showreel">
     <video class="fx-bg on" data-id="${escapeHtml(reel0.id)}" poster="/thumb/${encodeURIComponent(reel0.id)}?w=1280" muted loop playsinline preload="metadata" aria-hidden="true"></video>
     <video class="fx-bg" muted loop playsinline preload="none" aria-hidden="true"></video>
     <canvas class="fx-ascii" aria-hidden="true"></canvas>
     <div class="fx-scrim" aria-hidden="true"></div>
-    <h1 class="fx-name"><span class="sr">Mansib Mazumder, video editor</span><span class="fx-name-vis" aria-hidden="true">MANSIB<br />MAZUMDER</span></h1>
+    <h1 class="fx-name"><span class="sr">${escapeHtml(site.brandName)}, video editor</span><span class="fx-name-vis" aria-hidden="true">${escapeHtml(site.heroNameTop)}<br />${escapeHtml(site.heroNameBottom)}</span></h1>
     <div class="wrap fx-inner">
       <div class="fx-foot">
         <div>
-          <p class="fx-kicker">Mansib Mazumder &middot; Creative Works &amp; Visual Storytelling</p>
-          <p class="fx-title"><span class="sr">First, the thoughts behind the cut.</span><span aria-hidden="true">First, the {<em>thoughts</em>}<br /> behind the cut.</span></p>
+          <p class="fx-kicker">${escapeHtml(site.heroEyebrow)}</p>
+          <p class="fx-title"><span class="sr">${escapeHtml(site.heroLead)} ${escapeHtml(site.heroEm)} ${escapeHtml(site.heroTail)}</span><span aria-hidden="true">${escapeHtml(site.heroLead)} {<em>${escapeHtml(site.heroEm)}</em>}<br /> ${escapeHtml(site.heroTail)}</span></p>
         </div>
-        <div class="fx-ctas"><a href="#creative" class="pill pill-light">Enter Creative Works &#8599;</a><a href="#work" class="pill pill-outline">Explore Work</a></div>
+        <div class="fx-ctas"><a href="#creative" class="pill pill-light">${escapeHtml(site.heroPrimaryCta)} &#8599;</a><a href="#work" class="pill pill-outline">${escapeHtml(site.heroSecondaryCta)}</a></div>
       </div>
     </div>
   </section>
@@ -1505,10 +1637,10 @@ ${renderNav('home')}
     </svg>
     <div class="wrap feat-grid">
       <div>
-        <p class="eyebrow cw-kicker">Creative Works</p>
-        <h2 class="feat-title" id="feat-title" aria-label="${escapeHtml(DOT_WORDS.join(' '))}.">${statementHtml}</h2>
-        <p class="feat-sub">A quiet space for my own thoughts</p>
-        <a href="#work" class="cw-flow">Continue into work &darr;</a>
+        <p class="eyebrow cw-kicker">${escapeHtml(site.creativeKicker)}</p>
+        <h2 class="feat-title" id="feat-title" aria-label="${escapeHtml(dotWords.join(' '))}.">${statementHtml}</h2>
+        <p class="feat-sub">${escapeHtml(site.creativeSub)}</p>
+        <a href="#work" class="cw-flow">${escapeHtml(site.creativeCta)} &darr;</a>
       </div>
       <div class="fx-portfolio">
         <div class="hero-row">${panel(0)}${panel(1)}${panel(2)}</div>
@@ -1521,14 +1653,14 @@ ${renderNav('home')}
     </div>
   </section>
 
-  <section class="mq" aria-label="${escapeHtml(SERVICES.map((s) => s[0]).join(', '))}">
+  <section class="mq" aria-label="${escapeHtml(servicesList.map((s) => (Array.isArray(s) ? s[0] : s.label)).join(', '))}">
     <div class="mq-track" aria-hidden="true">${mqHalf}${mqHalf}</div>
   </section>
 
   <section class="works" id="work">
     <div class="wrap">
       <div class="ow">
-        <p class="eyebrow" style="margin-bottom:14px">02 &middot; Selected Work</p>
+        <p class="eyebrow" style="margin-bottom:14px">${escapeHtml(site.workEyebrow)}</p>
         <h2 class="ow-title" aria-label="My work"><span aria-hidden="true">${myWork}</span></h2>
         <div aria-hidden="true">${stickers}</div>
         <p class="ow-lede">${timelineVideos.length} cuts across ${folders.length} chapters. Pick a chapter or scroll to scrub.</p>
@@ -1540,7 +1672,7 @@ ${renderNav('home')}
         <div class="wrap tl-head">
           <div class="tl-head-info">
             <span class="tl-cat">${escapeHtml(groupOrder[0] || '')}</span>
-            <p class="tl-blurb">${escapeHtml(GROUP_BLURBS[groupOrder[0]] || '')}</p>
+            <p class="tl-blurb">${escapeHtml(blurbsMap[groupOrder[0]] || '')}</p>
           </div>
           <div class="tl-nav">
             <button type="button" class="tl-chap" data-chap="-1" aria-label="Previous chapter">&larr;</button>
@@ -1561,14 +1693,14 @@ ${renderNav('home')}
       <div class="jr-pin">
         <div class="wrap jr-head">
           <div class="collab-head">
-            <p class="eyebrow">03 &middot; Who I Work With &amp; Have Worked For</p>
-            <h2 id="collab-title">How the journey unfolded.</h2>
+            <p class="eyebrow">${escapeHtml(site.collabEyebrow)}</p>
+            <h2 id="collab-title">${escapeHtml(site.collabTitle)}</h2>
           </div>
           <div class="jr-ctrl">
             <nav class="jr-nav" aria-label="Jump to career chapter">${journeyNavHtml}</nav>
             <div class="jr-arrows">
               <button type="button" class="tl-chap" data-jr-step="-1" aria-label="Previous panel">&larr;</button>
-              <span class="jr-count">01 / 0${JOURNEY_ACTS.length}</span>
+              <span class="jr-count">01 / ${String(journeyActs.length).padStart(2, '0')}</span>
               <button type="button" class="tl-chap" data-jr-step="1" aria-label="Next panel">&rarr;</button>
             </div>
           </div>
@@ -1674,7 +1806,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
         'uniform sampler2D src;uniform sampler2D atlas;uniform vec2 res;uniform vec2 size;uniform vec2 focus;uniform vec3 bg;',
         'uniform float cell;uniform float glyphs;uniform vec3 lens;uniform float wipe;uniform float invert;uniform float flash;uniform float glitch;uniform float time;uniform float dpr;',
-        'uniform sampler2D mask;uniform float useMask;uniform vec3 zm;',
+        'uniform sampler2D mask;uniform float useMask;uniform vec3 zm;uniform float bw;',
         'varying vec2 uv;',
         'vec2 cover(vec2 q){float s=max(res.x/size.x,res.y/size.y);vec2 off=(res-size*s)*focus;return clamp((q-off)/s/size,0.,1.);}',
         'float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}',
@@ -1683,6 +1815,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         ' if(glitch>.001){float n=hash(vec2(floor(px.y/(cell*2.)),floor(time*30.)));px.x+=(n-.5)*glitch*res.x*.16*step(.6,n);}',
         ' vec2 cc=(floor(px/cell)+.5)*cell;',
         ' vec3 col=texture2D(src,cover(cc)).rgb;',
+        ' if(bw>.5) col=vec3(dot(col,vec3(.299,.587,.114)));',
         ' float L=pow(smoothstep(.02,.78,dot(col,vec3(.299,.587,.114))),.8);',
         ' float gi=floor(L*(glyphs-1.)+.5);',
         ' vec2 f=fract(px/cell);',
@@ -1701,6 +1834,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         ' float ca=(glitch*10.+smoothstep(lens.z*.55,lens.z,d)*inL*5.)*dpr/res.x;',
         ' vec2 r=cover(px);',
         ' vec3 real=vec3(texture2D(src,r+vec2(ca,0.)).r,texture2D(src,r).g,texture2D(src,r-vec2(ca,0.)).b);',
+        ' if(bw>.5) real=vec3(dot(real,vec3(.299,.587,.114)));',
         ' vec3 c=mix(asc,real,m);',
         ' vec3 lime=vec3(.83,.96,.4);',
         ' c=mix(c,lime,(1.-smoothstep(0.,1.6*dpr,abs(d-lens.z)))*on*.8);',
@@ -1723,7 +1857,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const U = {};
-      ['src', 'atlas', 'res', 'size', 'focus', 'bg', 'cell', 'glyphs', 'lens', 'wipe', 'invert', 'flash', 'glitch', 'time', 'dpr', 'mask', 'useMask', 'zm'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+      ['src', 'atlas', 'res', 'size', 'focus', 'bg', 'cell', 'glyphs', 'lens', 'wipe', 'invert', 'flash', 'glitch', 'time', 'dpr', 'mask', 'useMask', 'zm', 'bw'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
       function tex(unit) {
         const t = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -1810,6 +1944,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         gl.uniform1f(U.time, (now / 1000) % 1000);
         gl.uniform1f(U.useMask, hasMask ? 1 : 0);
         gl.uniform3f(U.zm, st.zoom[0], st.zoom[1], st.zoom[2]);
+        gl.uniform1f(U.bw, opt.bw ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         if (!canvas.classList.contains('on')) canvas.classList.add('on');
         return true;
@@ -2353,7 +2488,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const runway = hero.closest('.hz'), inner = hero.querySelector('.fx-inner');
       let maskDirty = true, zoomAt = [0, 0];
       const gfx = Ascii(canvas, {
-        focus: [0.65, 0.45], bg: [0.07, 0.05, 0.04], maxDpr: 1.25,
+        focus: [0.65, 0.45], bg: [0.07, 0.05, 0.04], maxDpr: 1.25, bw: true,
         cell: (w) => Math.max(7, Math.min(12, w / 150)),
         onLost: () => { canvas.hidden = true; document.documentElement.classList.add('no-gl'); },
         onResize: () => { maskDirty = true; },
@@ -2625,7 +2760,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const catEl = tl.querySelector('.tl-cat'), blurbEl = tl.querySelector('.tl-blurb'), countEl = tl.querySelector('.tl-count'), tcEl = tl.querySelector('.tl-tc');
       const prevChap = tl.querySelector('[data-chap="-1"]'), nextChap = tl.querySelector('[data-chap="1"]');
       const chips = [...document.querySelectorAll('.chip[data-jump]')];
-      const blurbs = ${JSON.stringify(GROUP_BLURBS)};
+      const blurbs = ${JSON.stringify(blurbsMap).replace(/</g, '\\u003c')};
       const chapters = chips.map((ch) => ch.dataset.jump);
       if (!clips.length) return null;
       const wide = matchMedia('(min-width: 768px)');
@@ -2737,7 +2872,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         lastY = y;
         if (dv) dir = dv > 0 ? -1 : 1;
         boost += (Math.min(18, Math.abs(dv) * 0.4) - boost) * 0.08;
-        x += dir * (0.07 * dt + boost);
+        x += dir * (0.22 * dt + boost);
         if (half) { while (x <= -half) x += half; while (x > 0) x -= half; }
         track.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
         raf = requestAnimationFrame(frame);
@@ -2869,7 +3004,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const pan = document.createElement('div');
       pan.className = 'dt-pan';
       stage.appendChild(pan);
-      const WORDS = ${JSON.stringify(DOT_WORDS)};
+      const WORDS = ${JSON.stringify(dotWords).replace(/</g, '\\u003c')};
       const WORD_AT = [[-2.6, -0.55], [0, -0.55], [2.6, -0.55], [-2.6, 0.55], [0, 0.55], [2.6, 0.55]];
       const EXTRA_AT = [[-1.3, -1.7], [1.3, -1.7], [0, -2.8], [-3.9, -1.9], [3.9, -1.9], [-1.3, -3.6], [2.4, -3.4], [-5.2, -0.2], [5.2, 0.2],
         [-3.9, 1.9], [3.9, 1.9], [-1.3, 1.7], [1.3, 1.7], [0, 2.8], [-2.6, 3.4], [2.6, 3.3], [-5.4, 2.9], [5.3, -3]];
@@ -2967,144 +3102,97 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const pill = qn.querySelector('.qn-pill');
       const card = qn.querySelector('.qn-card');
       const label = qn.querySelector('.qn-label');
-      const dots = [...qn.querySelectorAll('.qn-dots i')];
-      const tiles = [...qn.querySelectorAll('.qn-tile')];
-      const ring = qn.querySelector('.qn-ring .fg');
-      const SECTIONS = ${JSON.stringify(QN_SECTIONS)};
-      const scrollTimeline = CSS.supports('animation-timeline: scroll()');
-      const PILL = { w: 256, h: 48 };
-      let current = 0;
-      let curSpan = label.querySelector('span');
-      function size(open) {
-        if (open) { qn.style.width = card.offsetWidth + 'px'; qn.style.height = card.offsetHeight + 'px'; }
-        else { qn.style.width = PILL.w + 'px'; qn.style.height = PILL.h + 'px'; }
-      }
-      function set(open) {
-        qn.classList.toggle('open', open);
-        pill.setAttribute('aria-expanded', String(open));
-        size(open);
-        if (open) setTimeout(() => qn.querySelector('.qn-x').focus({ preventScroll: true }), 300);
-      }
-      function show(idx) {
-        if (idx === current) return;
-        const dir = idx > current ? 1 : -1;
-        current = idx;
-        // drop any label still mid-exit so two never overlap
-        label.querySelectorAll('span').forEach((sp) => { if (sp !== curSpan) sp.remove(); });
-        const old = curSpan;
-        old.getAnimations().forEach((a) => a.cancel());
-        const next = document.createElement('span');
-        next.textContent = SECTIONS[idx][1];
-        label.appendChild(next);
-        curSpan = next;
-        const ease = 'cubic-bezier(.34,1.56,.64,1)';
-        old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + (-110 * dir) + '%)', opacity: 0 }], { duration: 380, easing: ease, fill: 'forwards' }).onfinish = () => old.remove();
-        next.animate([{ transform: 'translateY(' + (110 * dir) + '%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: ease });
-        dots.forEach((d, k) => d.classList.toggle('on', k === idx));
-        tiles.forEach((t, k) => t.classList.toggle('on', k === idx));
-        if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - (idx + 1) / SECTIONS.length)).toFixed(2));
-      }
-      if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - 1 / SECTIONS.length)).toFixed(2));
-      const spy = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const idx = SECTIONS.findIndex(([id]) => id === e.target.id);
-          if (idx >= 0) show(idx);
-        });
-      }, { rootMargin: '-45% 0px -50% 0px' });
-      SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  const dots = [...qn.querySelectorAll('.qn-dots i')];
+  const tiles = [...qn.querySelectorAll('.qn-tile')];
+  const ring = qn.querySelector('.qn-ring .fg');
+  const SECTIONS = ${ JSON.stringify(QN_SECTIONS)
+};
+const scrollTimeline = CSS.supports('animation-timeline: scroll()');
+const PILL = { w: 256, h: 48 };
+let current = 0;
+let curSpan = label.querySelector('span');
+function size(open) {
+  if (open) { qn.style.width = card.offsetWidth + 'px'; qn.style.height = card.offsetHeight + 'px'; }
+  else { qn.style.width = PILL.w + 'px'; qn.style.height = PILL.h + 'px'; }
+}
+function set(open) {
+  qn.classList.toggle('open', open);
+  pill.setAttribute('aria-expanded', String(open));
+  size(open);
+  if (open) setTimeout(() => qn.querySelector('.qn-x').focus({ preventScroll: true }), 300);
+}
+function show(idx) {
+  if (idx === current) return;
+  const dir = idx > current ? 1 : -1;
+  current = idx;
+  // drop any label still mid-exit so two never overlap
+  label.querySelectorAll('span').forEach((sp) => { if (sp !== curSpan) sp.remove(); });
+  const old = curSpan;
+  old.getAnimations().forEach((a) => a.cancel());
+  const next = document.createElement('span');
+  next.textContent = SECTIONS[idx][1];
+  label.appendChild(next);
+  curSpan = next;
+  const ease = 'cubic-bezier(.34,1.56,.64,1)';
+  old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + (-110 * dir) + '%)', opacity: 0 }], { duration: 380, easing: ease, fill: 'forwards' }).onfinish = () => old.remove();
+  next.animate([{ transform: 'translateY(' + (110 * dir) + '%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: ease });
+  dots.forEach((d, k) => d.classList.toggle('on', k === idx));
+  tiles.forEach((t, k) => t.classList.toggle('on', k === idx));
+  if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - (idx + 1) / SECTIONS.length)).toFixed(2));
+}
+if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - 1 / SECTIONS.length)).toFixed(2));
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const idx = SECTIONS.findIndex(([id]) => id === e.target.id);
+    if (idx >= 0) show(idx);
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
 
-      pill.addEventListener('click', () => set(true));
-      qn.querySelector('.qn-x').addEventListener('click', () => { set(false); pill.focus({ preventScroll: true }); });
-      tiles.forEach((t) => t.addEventListener('click', () => set(false)));
-      qn.querySelectorAll('.qn-chip').forEach((c) => c.addEventListener('click', () => {
-        set(false);
-        if (timeline) timeline.jumpCat(c.dataset.cat);
-        else document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
-      }));
-      const qnGo = qn.querySelector('.qn-go');
-      if (qnGo) qnGo.addEventListener('click', () => set(false));
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && qn.classList.contains('open')) set(false); });
-      document.addEventListener('pointerdown', (e) => { if (qn.classList.contains('open') && !qn.contains(e.target)) set(false); });
-      size(false);
-    })();
-${FOOTER_JS}
-${NAV_JS}
+pill.addEventListener('click', () => set(true));
+qn.querySelector('.qn-x').addEventListener('click', () => { set(false); pill.focus({ preventScroll: true }); });
+tiles.forEach((t) => t.addEventListener('click', () => set(false)));
+qn.querySelectorAll('.qn-chip').forEach((c) => c.addEventListener('click', () => {
+  set(false);
+  if (timeline) timeline.jumpCat(c.dataset.cat);
+  else document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
+}));
+const qnGo = qn.querySelector('.qn-go');
+if (qnGo) qnGo.addEventListener('click', () => set(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && qn.classList.contains('open')) set(false); });
+document.addEventListener('pointerdown', (e) => { if (qn.classList.contains('open') && !qn.contains(e.target)) set(false); });
+size(false);
+    }) ();
+${ FOOTER_JS }
+${ NAV_JS }
   </script>
-${LIVE_RELOAD_SCRIPT}
+  ${LIVE_RELOAD_SCRIPT}
 </body>
 </html>`;
 }
 
 function renderAboutPage(data, origin = '') {
+  const cms = data?.cms || {};
+  const site = { ...DEFAULT_SITE, ...(cms.site || {}) };
+  const about = { ...DEFAULT_ABOUT, ...(cms.about || {}) };
+  const chapters = Array.isArray(about.chapters) && about.chapters.length ? about.chapters : DEFAULT_ABOUT.chapters;
   const videos = homeVideos(data);
   const allFoldersCount = new Set(videos.map(topFolder)).size;
   const QN_ABOUT = [
     ['top', 'The Craft'],
-    ['ch-1', '01 · The Eye'],
-    ['ch-2', '02 · The Work'],
-    ['ch-3', '03 · Independent'],
-    ['ch-4', '04 · The Standard'],
-    ['ch-5', '05 · Invitation'],
+    ...chapters.map((c) => [c.id, `${c.num} · ${c.title}`]),
   ];
-  const chapters = [
-    {
-      id: 'ch-1',
-      num: '01',
-      title: 'THE EYE',
-      paragraphs: [
-        'A niche audience of mine has come to regard me as one of the coolest video editors around. I consider that a privilege, and a responsibility to keep getting better.',
-        'Since 2021, I have maintained one particular discipline: to watch until a thing reveals its joints, and to cut precisely there. I believe a film is a body, with a skeleton of time and sinews of rhythm. I study where it bends, where it breathes, and where it ought to move. I have been fortunate to develop an instinct for colour chemistry, motion and visual composition.',
-        'My trade is the ordering of the unordered. Raw hours arrive like scattered stones; I return them as something coherent, deliberate and worth crossing a threshold for.',
-      ],
-    },
-    {
-      id: 'ch-2',
-      num: '02',
-      title: 'THE WORK',
-      paragraphs: [
-        'Creators with considerable audiences, among them Luca Maxim and Nadir On The Go, have entrusted me with their footage and found their own voices rendered more legibly through my work. It has been my privilege to collaborate with professionals across both short-term and long-term engagements. Beyond the creator economy, my work has extended to traders, interior designers and real estate professionals.',
-        'Wherever I have been entrusted with a feed, I have sought to give it a pulse. Where reach was wanting, I worked towards generating engagement; where engagement existed, I sought to translate it into tangible commercial value and revenue.',
-      ],
-    },
-    {
-      id: 'ch-3',
-      num: '03',
-      title: 'THE INDEPENDENT COURSE',
-      paragraphs: [
-        'I was among the founders of Algrowvert, where I helped build a house of craft in the digital realm, starting from virtually bare ground. I have since departed its walls to pursue a more independent course, refining myself as a solopreneur. There is something of the wanderer in this arrangement: unhoused, unhurried, and answerable, above all, to the frame.',
-        'I pursued motion graphics with an almost unreasonable intensity. There were stretches when eating and sleeping seemed incidental to the work, and I would spend two or three consecutive days immersed in the intricacies of a composition. I wanted to understand not merely how things moved, but why a particular movement felt right.',
-      ],
-    },
-    {
-      id: 'ch-4',
-      num: '04',
-      title: 'THE STANDARD',
-      paragraphs: [
-        'Over the past year, working independently has afforded me considerable growth. I have become increasingly deliberate about the relationship between a task, its intended audience and the result it ought to produce.',
-        'I measure. I discard. I reconsider. I begin again.',
-        'I am wary of the notion that an artist eventually arrives at a definitive peak. There is always a finer cut, a more discerning use of colour, a better rhythm, a detail previously overlooked. The artist in me remains somewhat dissatisfied, and I have learnt to regard that dissatisfaction as a useful companion.',
-      ],
-    },
-    {
-      id: 'ch-5',
-      num: '05',
-      title: 'THE INVITATION',
-      paragraphs: [
-        'My notebook remains open.',
-        'Bring me what you cannot yet articulate. I believe attention is a valuable currency, and I intend to make every second of it worth spending.',
-      ],
-    },
-  ];
-  const title = 'About — Mansib Majumder | The Craft of the Cut';
-  const desc = 'THE CRAFT OF THE CUT / EST. 2021 — Mansib Majumder. Video Editor, Motion Graphics Artist, Visual Storyteller.';
+  const title = about.title || DEFAULT_ABOUT.title;
+  const desc = about.desc || DEFAULT_ABOUT.desc;
+  const logoQ = site.logoVersion ? '?v=' + encodeURIComponent(site.logoVersion) : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-name" content="Mansib Mazumder" />
+  <meta name="application-name" content="${escapeHtml(site.brandName)}" />
   <meta name="description" content="${escapeHtml(desc)}" />
   <link rel="canonical" href="${escapeHtml(origin)}/about" />
   <meta property="og:type" content="website" />
@@ -3114,13 +3202,13 @@ function renderAboutPage(data, origin = '') {
   <meta property="og:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta property="og:image:width" content="1733" />
   <meta property="og:image:height" content="908" />
-  <meta property="og:image:alt" content="Mansib Mazumder" />
+  <meta property="og:image:alt" content="${escapeHtml(site.brandName)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${escapeHtml(origin)}/og-preview.jpg" />
   <meta name="theme-color" content="#0b0a09" />
-  <link rel="icon" href="/logo.png" />
+  <link rel="icon" href="/logo.png${logoQ}" />
   <title>${escapeHtml(title)}</title>
-  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png${logoQ}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
@@ -3232,18 +3320,18 @@ function renderAboutPage(data, origin = '') {
     .qn-go:hover { background: #2a2a2a; }
     .qn-note { margin-top: 8px; text-align: center; font-size: 11px; color: #9a9a9a; }
     @media (max-width: 640px) { .qn { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); } }
-${FOOTER_CSS}
-${NAV_CSS}
+    ${FOOTER_CSS}
+    ${NAV_CSS}
   </style>
 </head>
 <body>
-${renderNav('about')}
+  ${renderNav('about', site)}
   <header class="ab-hero" id="top">
     <div class="wrap">
-      <p class="ab-est">THE CRAFT OF THE CUT &nbsp;&nbsp;/&nbsp;&nbsp; EST. 2021</p>
-      <h1 class="ab-name">MANSIB MAJUMDER</h1>
-      <p class="ab-roles">VIDEO EDITOR &nbsp;&middot;&nbsp; MOTION GRAPHICS ARTIST &nbsp;&middot;&nbsp; VISUAL STORYTELLER</p>
-      <blockquote class="ab-quote">&ldquo;Your footage is the stone. I am the chisel.&rdquo;</blockquote>
+      <p class="ab-est">${escapeHtml(about.est)}</p>
+      <h1 class="ab-name">${escapeHtml(about.name)}</h1>
+      <p class="ab-roles">${escapeHtml(about.roles)}</p>
+      <blockquote class="ab-quote">&ldquo;${escapeHtml(about.quote)}&rdquo;</blockquote>
     </div>
   </header>
 
@@ -3252,29 +3340,29 @@ ${renderNav('about')}
       <div class="ab-layout">
         <figure class="about-photo">
           <div class="about-frame"><img src="/mansib.webp?v=1" width="900" height="1200" loading="eager" decoding="async" alt="Mansib Majumder in a white shirt, paddling an inflatable boat down a tree-lined river" /><canvas class="about-ascii" aria-hidden="true"></canvas></div>
-          <figcaption><strong>Mansib Majumder</strong><span>Est. 2021</span></figcaption>
+          <figcaption><strong>${escapeHtml(about.captionName)}</strong><span>${escapeHtml(about.captionSub)}</span></figcaption>
         </figure>
         <div class="ab-chapters">
           ${chapters
-      .map(
-        (c) => `
-          <section class="ab-ch" id="${c.id}" aria-labelledby="${c.id}-h">
+            .map(
+              (c) => `
+          <section class="ab-ch" id="${escapeHtml(c.id)}" aria-labelledby="${escapeHtml(c.id)}-h">
             <div class="ab-ch-head">
-              <span class="ab-ch-num">${c.num} &nbsp;/&nbsp;</span>
-              <h2 id="${c.id}-h">${escapeHtml(c.title)}</h2>
+              <span class="ab-ch-num">${escapeHtml(c.num)} &nbsp;/&nbsp;</span>
+              <h2 id="${escapeHtml(c.id)}-h">${escapeHtml(c.title)}</h2>
             </div>
             <div class="ab-ch-body">
-              ${c.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+              ${(c.paragraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
             </div>
           </section>`
-      )
-      .join('')}
+            )
+            .join('')}
         </div>
       </div>
 
       <section class="ab-close" aria-label="Closing statement">
-        <p class="ab-close-line">I turn scattered hours into something people cannot look away from.</p>
-        <p class="ab-close-cta">LET US CREATE BEAUTY.</p>
+        <p class="ab-close-line">${escapeHtml(about.closingLine)}</p>
+        <p class="ab-close-cta">${escapeHtml(about.closingCta)}</p>
         <div class="ab-close-btns">
           <a href="/#work" class="pill pill-light">Explore the Cuts &#8599;</a>
           <a href="#contact" class="pill pill-outline">Get in Touch</a>
@@ -3282,34 +3370,34 @@ ${renderNav('about')}
       </section>
     </div>
   </main>
-${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: 'about' })}
+  ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: 'about' })}
 
-  <div class="qn">
-    <button class="qn-pill" type="button" aria-expanded="false" aria-controls="qn-card" aria-label="Open quick navigation">
-      <span class="qn-ring" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" cx="10" cy="10" r="8"/></svg></span>
-      <span class="qn-label" aria-live="polite"><span>${escapeHtml(QN_ABOUT[0][1])}</span></span>
-      <span class="qn-dots" aria-hidden="true">${QN_ABOUT.map((_, k) => `<i${k === 0 ? ' class="on"' : ''}></i>`).join('')}</span>
-      <span class="qn-chev" aria-hidden="true">&#8963;</span>
-    </button>
-    <div class="qn-card" id="qn-card" role="group" aria-label="Quick navigation">
-      <div class="qn-head">Jump to<button class="qn-x" type="button" aria-label="Close quick navigation">&times;</button></div>
-      <nav class="qn-tiles" aria-label="Chapters">
-        ${QN_ABOUT.map(([id, label], k) => `<a class="qn-tile${k === 0 ? ' on' : ''}" href="#${id}" data-sec="${id}" style="--k:${k}"><b>${String(k + 1).padStart(2, '0')}</b><span>${escapeHtml(label)}</span></a>`).join('')}
-      </nav>
-      <a class="qn-go" href="/">Back to Portfolio &larr;</a>
-      <p class="qn-note">Esc closes this panel.</p>
-    </div>
-  </div>
+      <div class="qn">
+        <button class="qn-pill" type="button" aria-expanded="false" aria-controls="qn-card" aria-label="Open quick navigation">
+          <span class="qn-ring" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="8" /><circle class="fg" cx="10" cy="10" r="8" /></svg></span>
+          <span class="qn-label" aria-live="polite"><span>${escapeHtml(QN_ABOUT[0][1])}</span></span>
+          <span class="qn-dots" aria-hidden="true">${QN_ABOUT.map((_, k) => `<i${k === 0 ? ' class="on"' : ''}></i>`).join('')}</span>
+          <span class="qn-chev" aria-hidden="true">&#8963;</span>
+        </button>
+        <div class="qn-card" id="qn-card" role="group" aria-label="Quick navigation">
+          <div class="qn-head">Jump to<button class="qn-x" type="button" aria-label="Close quick navigation">&times;</button></div>
+          <nav class="qn-tiles" aria-label="Chapters">
+            ${QN_ABOUT.map(([id, label], k) => `<a class="qn-tile${k === 0 ? ' on' : ''}" href="#${id}" data-sec="${id}" style="--k:${k}"><b>${String(k + 1).padStart(2, '0')}</b><span>${escapeHtml(label)}</span></a>`).join('')}
+          </nav>
+          <a class="qn-go" href="/">Back to Portfolio &larr;</a>
+          <p class="qn-note">Esc closes this panel.</p>
+        </div>
+      </div>
 
-  <script>
-    document.documentElement.classList.add('js');
-    function Ascii(canvas, opt) {
-      opt = opt || {};
-      let gl = null;
-      try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false }); } catch (e) {}
-      if (!gl) return null;
-      const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-      const FS = [
+      <script>
+        document.documentElement.classList.add('js');
+        function Ascii(canvas, opt) {
+          opt = opt || {};
+        let gl = null;
+        try {gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false }); } catch (e) { }
+        if (!gl) return null;
+        const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv = vec2(p.x * .5 + .5, .5 - p.y * .5);gl_Position=vec4(p,0.,1.);}';
+        const FS = [
         '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
         'uniform sampler2D src;uniform sampler2D atlas;uniform vec2 res;uniform vec2 size;uniform vec2 focus;uniform vec3 bg;',
         'uniform float cell;uniform float glyphs;uniform vec3 lens;uniform float wipe;uniform float invert;uniform float time;uniform float dpr;',
@@ -3341,22 +3429,22 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: '
         ' c+=(hash(px+fract(time)*97.)-.5)*.05;',
         ' gl_FragColor=vec4(c,1.);',
         '}'
-      ].join('\\n');
+        ].join('\\n');
       const mk = (type, s) => { const o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-      const prog = gl.createProgram();
-      gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS));
-      gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'p');
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      const U = {};
-      ['src', 'atlas', 'res', 'size', 'focus', 'bg', 'cell', 'glyphs', 'lens', 'wipe', 'invert', 'time', 'dpr'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
-      function tex(unit) {
+        const prog = gl.createProgram();
+        gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS));
+        gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'p');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const U = { };
+      ['src', 'atlas', 'res', 'size', 'focus', 'bg', 'cell', 'glyphs', 'lens', 'wipe', 'invert', 'time', 'dpr'].forEach((k) => {U[k] = gl.getUniformLocation(prog, k); });
+        function tex(unit) {
         const t = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, t);
@@ -3366,17 +3454,17 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: '
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         return t;
       }
-      const tSrc = tex(0), tAtlas = tex(1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-      gl.uniform1i(U.src, 0); gl.uniform1i(U.atlas, 1);
-      const RAMP = ' .:-=+*cox%#@';
-      gl.uniform1f(U.glyphs, RAMP.length);
-      const focus = opt.focus || [0.5, 0.5], bgc = opt.bg || [0, 0, 0];
-      gl.uniform2f(U.focus, focus[0], focus[1]);
-      gl.uniform3f(U.bg, bgc[0], bgc[1], bgc[2]);
-      let dpr = 1, cellPx = 8, g = 0, srcEl = null, sw = 0, sh = 0, dead = false;
-      const st = { lens: [0, 0, 0], wipe: 0, invert: 0 };
-      function atlas(size) {
+        const tSrc = tex(0), tAtlas = tex(1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        gl.uniform1i(U.src, 0); gl.uniform1i(U.atlas, 1);
+        const RAMP = ' .:-=+*cox%#@';
+        gl.uniform1f(U.glyphs, RAMP.length);
+        const focus = opt.focus || [0.5, 0.5], bgc = opt.bg || [0, 0, 0];
+        gl.uniform2f(U.focus, focus[0], focus[1]);
+        gl.uniform3f(U.bg, bgc[0], bgc[1], bgc[2]);
+        let dpr = 1, cellPx = 8, g = 0, srcEl = null, sw = 0, sh = 0, dead = false;
+        const st = {lens: [0, 0, 0], wipe: 0, invert: 0 };
+        function atlas(size) {
         const c = document.createElement('canvas'); c.width = size * RAMP.length; c.height = size;
         const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
         x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -3385,25 +3473,25 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: '
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tAtlas);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
       }
-      function resize() {
+        function resize() {
         if (dead) return;
         dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || 1.5);
         const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        if (canvas.width !== w || canvas.height !== h) {canvas.width = w; canvas.height = h; }
         gl.viewport(0, 0, w, h);
         cellPx = (opt.cell ? opt.cell(canvas.clientWidth) : 8) * dpr;
         const ng = Math.max(8, Math.round(cellPx));
-        if (ng !== g) { g = ng; atlas(g); }
+        if (ng !== g) {g = ng; atlas(g); }
         srcEl = null;
       }
-      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
-      resize(); new ResizeObserver(resize).observe(canvas);
-      function draw(el, now) {
+      canvas.addEventListener('webglcontextlost', (e) => {e.preventDefault(); dead = true; });
+        resize(); new ResizeObserver(resize).observe(canvas);
+        function draw(el, now) {
         if (dead || !el) return false;
         const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight;
         if (!w || !h) return false;
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tSrc);
-        if (el !== srcEl) { try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el); } catch (e) { return false; } srcEl = el; sw = w; sh = h; }
+        if (el !== srcEl) { try {gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el); } catch (e) { return false; } srcEl = el; sw = w; sh = h; }
         gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.size, sw, sh);
         gl.uniform1f(U.cell, cellPx); gl.uniform1f(U.dpr, dpr);
         gl.uniform3f(U.lens, st.lens[0] * dpr, st.lens[1] * dpr, st.lens[2] * dpr);
@@ -3411,84 +3499,84 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin, page: '
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         return true;
       }
-      return { draw, st };
+        return {draw, st};
     }
-    (function aboutPhoto() {
+        (function aboutPhoto() {
       const fig = document.querySelector('.about-photo');
-      const canvas = fig && fig.querySelector('.about-ascii');
-      const img = fig && fig.querySelector('img');
-      if (!canvas || !img) return;
-      const gfx = Ascii(canvas, { focus: [0.5, 0.72], bg: [0.157, 0.196, 0.216], maxDpr: 2, cell: (w) => Math.max(6, Math.min(9, w / 52)) });
-      if (!gfx) { canvas.remove(); return; }
+        const canvas = fig && fig.querySelector('.about-ascii');
+        const img = fig && fig.querySelector('img');
+        if (!canvas || !img) return;
+        const gfx = Ascii(canvas, {focus: [0.5, 0.72], bg: [0.157, 0.196, 0.216], maxDpr: 2, cell: (w) => Math.max(6, Math.min(9, w / 52)) });
+        if (!gfx) {canvas.remove(); return; }
       const ease = (t) => 1 - Math.pow(1 - t, 3);
-      let t0 = 0, raf = 0, done = false, hover = false, lx = 0, ly = 0, lr = 0;
-      function frame(now) {
-        raf = 0;
+        let t0 = 0, raf = 0, done = false, hover = false, lx = 0, ly = 0, lr = 0;
+        function frame(now) {
+          raf = 0;
         let wipe = t0 ? Math.min(1, Math.max(0, (now - t0) / 1700)) : 0;
         gfx.st.wipe = done ? 1 : ease(wipe);
         gfx.st.invert = done ? 1 : 0;
         lr += ((hover ? Math.max(60, canvas.clientWidth * 0.2) : 0) - lr) * 0.18;
         gfx.st.lens = [lx, ly, lr > 1 ? lr : 0];
         gfx.draw(img, now);
-        if (t0 && wipe >= 1 && !done) { done = true; fig.classList.add('done'); }
+        if (t0 && wipe >= 1 && !done) {done = true; fig.classList.add('done'); }
         if ((t0 && !done) || hover || lr > 1) raf = requestAnimationFrame(frame);
       }
       const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
-      const ready = (cb) => { if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, { once: true }); };
-      ready(() => { wake(); setTimeout(() => { t0 = performance.now(); wake(); }, 300); });
-      const frameEl = fig.querySelector('.about-frame');
+      const ready = (cb) => { if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, {once: true }); };
+      ready(() => {wake(); setTimeout(() => {t0 = performance.now(); wake(); }, 300); });
+        const frameEl = fig.querySelector('.about-frame');
       frameEl.addEventListener('pointermove', (e) => {
         if (!done || e.pointerType !== 'mouse') return;
         const r = frameEl.getBoundingClientRect();
         lx = e.clientX - r.left; ly = e.clientY - r.top;
-        if (!hover) { hover = true; fig.classList.add('lensing'); }
+        if (!hover) {hover = true; fig.classList.add('lensing'); }
         wake();
       });
-      frameEl.addEventListener('pointerleave', () => { hover = false; fig.classList.remove('lensing'); wake(); });
+      frameEl.addEventListener('pointerleave', () => {hover = false; fig.classList.remove('lensing'); wake(); });
     })();
-    (function quickNav() {
+        (function quickNav() {
       const qn = document.querySelector('.qn');
-      if (!qn) return;
-      const pill = qn.querySelector('.qn-pill'), card = qn.querySelector('.qn-card'), label = qn.querySelector('.qn-label');
-      const dots = [...qn.querySelectorAll('.qn-dots i')], tiles = [...qn.querySelectorAll('.qn-tile')], ring = qn.querySelector('.qn-ring .fg');
-      const SECTIONS = ${JSON.stringify(QN_ABOUT)}, scrollTimeline = CSS.supports('animation-timeline: scroll()'), PILL = { w: 256, h: 48 };
-      let current = 0, curSpan = label.querySelector('span');
-      function size(open) {
-        if (open) { qn.style.width = card.offsetWidth + 'px'; qn.style.height = card.offsetHeight + 'px'; }
-        else { qn.style.width = PILL.w + 'px'; qn.style.height = PILL.h + 'px'; }
+        if (!qn) return;
+        const pill = qn.querySelector('.qn-pill'), card = qn.querySelector('.qn-card'), label = qn.querySelector('.qn-label');
+        const dots = [...qn.querySelectorAll('.qn-dots i')], tiles = [...qn.querySelectorAll('.qn-tile')], ring = qn.querySelector('.qn-ring .fg');
+        const SECTIONS = ${JSON.stringify(QN_ABOUT)}, scrollTimeline = CSS.supports('animation-timeline: scroll()'), PILL = {w: 256, h: 48 };
+        let current = 0, curSpan = label.querySelector('span');
+        function size(open) {
+        if (open) {qn.style.width = card.offsetWidth + 'px'; qn.style.height = card.offsetHeight + 'px'; }
+        else {qn.style.width = PILL.w + 'px'; qn.style.height = PILL.h + 'px'; }
       }
-      function set(open) { qn.classList.toggle('open', open); pill.setAttribute('aria-expanded', String(open)); size(open); }
-      function show(idx) {
+        function set(open) {qn.classList.toggle('open', open); pill.setAttribute('aria-expanded', String(open)); size(open); }
+        function show(idx) {
         if (idx === current) return;
         const dir = idx > current ? 1 : -1; current = idx;
         label.querySelectorAll('span').forEach((sp) => { if (sp !== curSpan) sp.remove(); });
         const old = curSpan; old.getAnimations().forEach((a) => a.cancel());
         const next = document.createElement('span'); next.textContent = SECTIONS[idx][1]; label.appendChild(next); curSpan = next;
         const ease = 'cubic-bezier(.34,1.56,.64,1)';
-        old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + (-110 * dir) + '%)', opacity: 0 }], { duration: 380, easing: ease, fill: 'forwards' }).onfinish = () => old.remove();
-        next.animate([{ transform: 'translateY(' + (110 * dir) + '%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: ease });
+        old.animate([{transform: 'translateY(0)', opacity: 1 }, {transform: 'translateY(' + (-110 * dir) + '%)', opacity: 0 }], {duration: 380, easing: ease, fill: 'forwards' }).onfinish = () => old.remove();
+        next.animate([{transform: 'translateY(' + (110 * dir) + '%)', opacity: 0 }, {transform: 'translateY(0)', opacity: 1 }], {duration: 420, easing: ease });
         dots.forEach((d, k) => d.classList.toggle('on', k === idx));
         tiles.forEach((t, k) => t.classList.toggle('on', k === idx));
         if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - (idx + 1) / SECTIONS.length)).toFixed(2));
       }
-      if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - 1 / SECTIONS.length)).toFixed(2));
+        if (!scrollTimeline) ring.style.setProperty('--qo', (50.27 * (1 - 1 / SECTIONS.length)).toFixed(2));
       const spy = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { const idx = SECTIONS.findIndex(([id]) => id === e.target.id); if (idx >= 0) show(idx); } });
-      }, { rootMargin: '-40% 0px -50% 0px' });
+          entries.forEach((e) => { if (e.isIntersecting) { const idx = SECTIONS.findIndex(([id]) => id === e.target.id); if (idx >= 0) show(idx); } });
+      }, {rootMargin: '-40% 0px -50% 0px' });
       SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
       pill.addEventListener('click', () => set(true));
-      qn.querySelector('.qn-x').addEventListener('click', () => { set(false); pill.focus({ preventScroll: true }); });
+      qn.querySelector('.qn-x').addEventListener('click', () => {set(false); pill.focus({preventScroll: true }); });
       tiles.forEach((t) => t.addEventListener('click', () => set(false)));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && qn.classList.contains('open')) set(false); });
       document.addEventListener('pointerdown', (e) => { if (qn.classList.contains('open') && !qn.contains(e.target)) set(false); });
-      size(false);
+        size(false);
     })();
-${FOOTER_JS}
-${NAV_JS}
-  </script>
-${LIVE_RELOAD_SCRIPT}
-</body>
-</html>`;
+        ${FOOTER_JS}
+        ${NAV_JS}
+      </script>
+      ${LIVE_RELOAD_SCRIPT}
+    </body>
+  </html>`;
 }
 
-module.exports = { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, CONTACT_EMAIL, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SITE_WORK_MAP };
+module.exports = { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, CONTACT_EMAIL, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SITE_WORK_MAP, DEFAULT_CMS };

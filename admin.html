@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portfolio CMS Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b0a09; --panel: #12100e; --panel2: #171614; --line: rgba(255,255,255,.11);
+    --ink: #f2efe9; --mute: #a8a49c; --lime: #d4f665; --danger: #e5484d;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .shell { display: grid; min-height: 100vh; }
+  @media (min-width: 980px) { .shell { grid-template-columns: 254px minmax(0, 1fr); } }
+  .side { background: var(--panel); border-bottom: 1px solid var(--line); padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 980px) { .side { border-bottom: 0; border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; } }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }
+  .brand strong { font-size: 14px; display: block; color: var(--ink); }
+  .brand span { font: 500 11px/1.2 var(--mono); color: var(--lime); text-transform: uppercase; letter-spacing: .06em; }
+  .nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  @media (min-width: 980px) { .nav { flex-direction: column; overflow: visible; flex: 1; } }
+  .nav-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--mute); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; text-align: left; transition: background-color .15s ease, color .15s ease; }
+  .nav-btn:hover { background: rgba(255,255,255,.04); color: var(--ink); }
+  .nav-btn.on { background: rgba(212,246,101,.11); border-color: rgba(212,246,101,.4); color: var(--lime); }
+  .nav-btn small { font: 600 11px/1 var(--mono); opacity: .82; }
+  .side-foot { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .side-user { width: 100%; font: 500 11.5px/1.4 var(--mono); color: var(--mute); }
+
+  .main { padding: clamp(18px, 3vw, 34px); max-width: 1280px; width: 100%; margin: 0 auto; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .head h1 { font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.02em; }
+  .head p { font-size: 13px; color: var(--mute); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--lime); color: #0b0a09; border: 1px solid transparent; padding: 9px 15px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background-color .15s ease, transform .12s ease; }
+  .btn:hover { background: #e6ff94; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-sec { background: var(--panel2); color: var(--ink); border-color: var(--line); }
+  .btn-sec:hover { background: #262522; }
+  .btn-dan { background: rgba(229,72,77,.18); color: #ffb3b3; border-color: rgba(229,72,77,.45); }
+  .btn-dan:hover { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+
+  .toast-bar { position: sticky; top: 14px; z-index: 40; display: grid; gap: 8px; margin-bottom: 16px; }
+  .alert { padding: 11px 14px; border-radius: 10px; font-size: 13px; display: none; align-items: center; justify-content: space-between; gap: 12px; backdrop-filter: blur(12px); }
+  .alert.show { display: flex; }
+  .alert-ok { background: rgba(212,246,101,.16); border: 1px solid rgba(212,246,101,.45); color: var(--lime); }
+  .alert-err { background: rgba(229,72,77,.2); border: 1px solid rgba(229,72,77,.5); color: #ffb3b3; }
+  .alert-warn { background: rgba(242,207,79,.14); border: 1px solid rgba(242,207,79,.45); color: #f6dd7d; }
+
+  .tab { display: none; }
+  .tab.on { display: grid; gap: 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 6px; }
+  .kpi span { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+  .kpi strong { font-size: 28px; letter-spacing: -.03em; color: var(--lime); }
+  .kpi small { font-size: 12px; color: var(--mute); }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 2.4vw, 24px); display: grid; gap: 16px; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .card-head h2 { font-size: 17px; color: var(--lime); }
+  .card-head p { font-size: 12.5px; color: var(--mute); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .field { display: grid; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--mute); }
+  .field input, .field select, .field textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: var(--bg); font-size: 13px; }
+  .field textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--lime); border-color: transparent; }
+  .checks { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .chk input { width: 15px; height: 15px; accent-color: var(--lime); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .toolbar-grp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar input, .toolbar select { padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: var(--bg); font-size: 13px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; min-width: 740px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.07); font-size: 13px; vertical-align: middle; }
+  th { background: var(--panel2); color: var(--lime); font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(212,246,101,.035); }
+  tr[draggable="true"] { transition: opacity .15s ease, box-shadow .15s ease; }
+  .drag-row.dragging { opacity: .38; }
+  .drag-row.drop-before td { box-shadow: inset 0 2px 0 var(--lime); }
+  .drag-row.drop-after td { box-shadow: inset 0 -2px 0 var(--lime); }
+  .drag-card { transition: opacity .15s ease, box-shadow .15s ease, transform .15s ease; }
+  .drag-card.dragging { opacity: .38; }
+  .drag-card.drop-before { box-shadow: inset 0 2px 0 var(--lime); }
+  .drag-card.drop-after { box-shadow: inset 0 -2px 0 var(--lime); }
+  .grip { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--mute); font: 700 13px/1 var(--mono); cursor: grab; user-select: none; }
+  .grip:active { cursor: grabbing; color: var(--lime); border-color: var(--lime); }
+  .thumb-btn { border: 0; padding: 0; background: none; cursor: pointer; position: relative; border-radius: 6px; overflow: hidden; display: block; }
+  .thumb { width: 58px; height: 40px; border-radius: 6px; object-fit: cover; background: #1e1d1a; display: block; border: 1px solid var(--line); }
+  .thumb-btn::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; background: rgba(0,0,0,.38); opacity: 0; transition: opacity .15s ease; }
+  .thumb-btn:hover::after { opacity: 1; }
+  .code { font: 500 11px/1.3 var(--mono); color: var(--mute); background: rgba(255,255,255,.06); padding: 2px 6px; border-radius: 4px; display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .pill { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font: 600 11px/1 var(--mono); background: rgba(255,255,255,.07); color: var(--ink); }
+  .pill-lime { background: rgba(212,246,101,.14); color: var(--lime); }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .subcard { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+  .subcard-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .subcard-top strong { font-size: 14px; color: var(--lime); }
+  .item-row { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+  .seq-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seq-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(212,246,101,.32); background: rgba(212,246,101,.08); font-size: 12.5px; cursor: grab; user-select: none; }
+  .seq-pill.dragging { opacity: .4; }
+  .seq-pill b { font: 600 11px/1 var(--mono); color: var(--lime); }
+  .seq-x { border: 0; background: none; color: var(--mute); font-size: 14px; cursor: pointer; line-height: 1; padding: 0 2px; }
+  .seq-x:hover { color: #ff8080; }
+
+  .logo-box { display: grid; gap: 16px; align-items: center; }
+  @media (min-width: 680px) { .logo-box { grid-template-columns: 200px minmax(0, 1fr); } }
+  .logo-preview-wrap { display: grid; gap: 8px; justify-items: center; padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: repeating-conic-gradient(#1b1916 0% 25%, #12100e 0% 50%) 50% / 16px 16px; }
+  .logo-preview-wrap img { width: 96px; height: 96px; object-fit: contain; border-radius: 10px; background: #fff; padding: 8px; }
+  .dropzone { border: 1.5px dashed rgba(212,246,101,.4); border-radius: 12px; padding: 20px; text-align: center; background: rgba(212,246,101,.03); cursor: pointer; display: grid; gap: 8px; justify-items: center; transition: border-color .15s ease, background-color .15s ease; }
+  .dropzone.over { border-color: var(--lime); background: rgba(212,246,101,.1); }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.76); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; display: grid; gap: 14px; position: relative; }
+  .modal-box.wide { max-width: 900px; }
+  .modal-x { position: absolute; right: 12px; top: 10px; background: none; border: 0; color: var(--mute); font-size: 22px; cursor: pointer; line-height: 1; }
+  .modal-x:hover { color: #fff; }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .lib-item { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+  .lib-item img { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; background: #1c1b18; }
+  .lib-item strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lib-item small { font-size: 11.5px; color: var(--mute); }
+  .player-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+  .danger-zone { border-color: rgba(229,72,77,.35); }
+  .danger-zone h2 { color: #ffb3b3; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <img id="side-logo" src="/logo.png" alt="" />
+      <div><strong>Mansib CMS</strong><span>Portfolio Control</span></div>
+    </div>
+    <nav class="nav" aria-label="CMS sections">
+      <button type="button" class="nav-btn on" data-tab="overview"><span>Overview</span><small>01</small></button>
+      <button type="button" class="nav-btn" data-tab="works"><span>Works &amp; Cuts</span><small id="cnt-works">0</small></button>
+      <button type="button" class="nav-btn" data-tab="categories"><span>Categories</span><small id="cnt-cats">0</small></button>
+      <button type="button" class="nav-btn" data-tab="hero"><span>Hero &amp; Picks</span><small>04</small></button>
+      <button type="button" class="nav-btn" data-tab="collab"><span>Collaborations</span><small id="cnt-acts">0</small></button>
+      <button type="button" class="nav-btn" data-tab="about"><span>About Page</span><small id="cnt-ch">0</small></button>
+      <button type="button" class="nav-btn" data-tab="settings"><span>Logo, SEO &amp; Security</span><small>07</small></button>
+    </nav>
+    <div class="side-foot">
+      <span class="side-user" id="signed-user">Signed in</span>
+      <a class="btn btn-sec btn-sm" href="/" target="_blank" rel="noopener">View /</a>
+      <a class="btn btn-sec btn-sm" href="/about" target="_blank" rel="noopener">View /about</a>
+      <form id="logout-form" method="POST" action="/admin/logout" style="display:inline">
+        <input type="hidden" name="_csrf" id="logout-csrf" value="" />
+        <button type="submit" class="btn btn-dan btn-sm">Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <p id="page-sub">Manage works, categories, sequence order, logo branding, and site copy.</p>
+      </div>
+      <div class="toolbar-grp">
+        <button type="button" class="btn btn-sec btn-sm" id="btn-reload">Refresh</button>
+      </div>
+    </div>
+
+    <div class="toast-bar">
+      <div class="alert alert-warn" id="security-warn">
+        <span>Security notice: update your initial admin password in <strong>Logo, SEO &amp; Security</strong>.</span>
+        <button type="button" class="btn btn-sm" id="btn-go-sec">Update password</button>
+      </div>
+      <div class="alert" id="alert"></div>
+    </div>
+
+    <!-- 1. Overview -->
+    <section class="tab on" id="tab-overview">
+      <div class="kpis">
+        <div class="kpi"><span>Published Cuts</span><strong id="kpi-works">0</strong><small id="kpi-cats">0 categories</small></div>
+        <div class="kpi"><span>Categories</span><strong id="kpi-cat-count">0</strong><small>Drag-ordered chapters</small></div>
+        <div class="kpi"><span>Collaborations</span><strong id="kpi-acts">0</strong><small id="kpi-ch">0 About chapters</small></div>
+        <div class="kpi"><span>Drive Library</span><strong id="kpi-drive">0</strong><small id="kpi-streams">Streams warming...</small></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Quick Brand Logo &amp; Drive Sync</h2><p id="crawl-meta">Indexed from Google Drive cache</p></div>
+          <div class="toolbar-grp">
+            <button type="button" class="btn btn-sec" id="btn-go-logo">Change Logo</button>
+            <button type="button" class="btn btn-sec" id="btn-browse-lib-ov">Browse Drive Library</button>
+            <button type="button" class="btn" id="btn-sync-drive">Sync Drive Folder</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="crawl-url">Root Google Drive Folder URL</label>
+          <input id="crawl-url" type="url" placeholder="https://drive.google.com/drive/folders/..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Works & Cuts -->
+    <section class="tab" id="tab-works">
+      <div class="card">
+        <div class="card-head">
+          <div><h2 id="work-form-title">Add New Cut</h2><p>Paste a Drive ID or full Google Drive share link. Drag table rows using the ⋮⋮ handle to reorder smoothly.</p></div>
+          <button type="button" class="btn btn-sec btn-sm" id="btn-open-lib">Import from Drive Library</button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="w-id">Drive ID or Link</label><input id="w-id" type="text" placeholder="1gNSuFgOMcYsMFYpt_... or https://drive.google.com/file/d/..." /></div>
+          <div class="field"><label for="w-name">Title</label><input id="w-name" type="text" placeholder="e.g. Bengal 12 FPS" /></div>
+          <div class="field">
+            <label for="w-folder">Category / Folder</label>
+            <input id="w-folder" type="text" list="folder-datalist" placeholder="Choose or type new category..." />
+            <datalist id="folder-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label for="w-aspect">Aspect Ratio</label>
+            <select id="w-aspect">
+              <option value="16 / 9">16 / 9 (Landscape)</option>
+              <option value="9 / 16">9 / 16 (Vertical)</option>
+              <option value="4 / 3">4 / 3 (Classic)</option>
+              <option value="4 / 5">4 / 5 (Portrait)</option>
+              <option value="1 / 1">1 / 1 (Square)</option>
+            </select>
+          </div>
+          <div class="field"><label for="w-embed">Embed URL (optional)</label><input id="w-embed" type="url" placeholder="Auto-generated from Drive ID if blank" /></div>
+          <div class="field"><label for="w-view">View URL (optional)</label><input id="w-view" type="url" placeholder="Auto-generated from Drive ID if blank" /></div>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="w-wide" /> Wide layout</label>
+          <label class="chk"><input type="checkbox" id="w-sq" /> Square tile</label>
+          <label class="chk" id="w-top-wrap"><input type="checkbox" id="w-top" /> Add to top of list</label>
+        </div>
+        <div class="toolbar-grp">
+          <button type="button" class="btn" id="btn-save-work">Add Work</button>
+          <button type="button" class="btn btn-sec" id="btn-cancel-work">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-grp">
+            <input id="works-search" type="search" placeholder="Search title or Drive ID..." />
+            <select id="works-filter"><option value="">All Categories</option></select>
+          </div>
+          <span class="pill pill-lime" id="works-shown">0 works</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:42px">Sort</th><th>Preview</th><th>Title &amp; ID</th><th>Category</th><th>Aspect</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="works-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Categories -->
+    <section class="tab" id="tab-categories">
+      <div class="card">
+        <div class="card-head">
+          <div><h2 id="cat-form-title">Create Category</h2><p>Create, rename (updates all works automatically), delete, or drag ⋮⋮ handles to set the Work timeline chapter sequence.</p></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="c-name">Category Name</label><input id="c-name" type="text" placeholder="e.g. Nadir OTG" /></div>
+          <div class="field"><label for="c-blurb">Chapter Blurb (shown above Work timeline)</label><input id="c-blurb" type="text" placeholder="Short description of this chapter..." /></div>
+        </div>
+        <div class="toolbar-grp">
+          <button type="button" class="btn" id="btn-save-cat">Add Category</button>
+          <button type="button" class="btn btn-sec" id="btn-cancel-cat">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Category Sequence &amp; Contents</h2><p>Drag any row with ⋮⋮ to reorder how chapters appear on the portfolio timeline.</p></div>
+          <span class="pill pill-lime" id="cat-total-pill">0 categories</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:42px">Sort</th><th>#</th><th>Category Name</th><th>Cuts</th><th>Chapter Blurb</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="cats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Hero & Picks -->
+    <section class="tab" id="tab-hero">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Hero Copy &amp; Headings</h2><p>Control the opening showreel text, Creative Works block, and section headers.</p></div>
+          <button type="button" class="btn" id="btn-save-hero-copy">Save Copy</button>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="s-brand">Brand Name</label><input id="s-brand" type="text" /></div>
+          <div class="field"><label for="s-h1-top">Hero Line 1 (Large)</label><input id="s-h1-top" type="text" /></div>
+          <div class="field"><label for="s-h1-bot">Hero Line 2 (Large)</label><input id="s-h1-bot" type="text" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field full"><label for="s-eyebrow">Hero Kicker</label><input id="s-eyebrow" type="text" /></div>
+          <div class="field"><label for="s-lead">Headline Start</label><input id="s-lead" type="text" /></div>
+          <div class="field"><label for="s-em">Headline Italic Word</label><input id="s-em" type="text" /></div>
+          <div class="field"><label for="s-tail">Headline End</label><input id="s-tail" type="text" /></div>
+          <div class="field"><label for="s-cta1">Primary Button</label><input id="s-cta1" type="text" /></div>
+          <div class="field"><label for="s-cta2">Secondary Button</label><input id="s-cta2" type="text" /></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="s-cw-kicker">Creative Kicker</label><input id="s-cw-kicker" type="text" /></div>
+          <div class="field"><label for="s-cw-sub">Creative Subline</label><input id="s-cw-sub" type="text" /></div>
+          <div class="field"><label for="s-cw-cta">Creative Link Text</label><input id="s-cw-cta" type="text" /></div>
+          <div class="field"><label for="s-wk-eyebrow">Work Eyebrow</label><input id="s-wk-eyebrow" type="text" /></div>
+          <div class="field"><label for="s-col-eyebrow">Collaborations Eyebrow</label><input id="s-col-eyebrow" type="text" /></div>
+          <div class="field"><label for="s-col-title">Collaborations Heading</label><input id="s-col-title" type="text" /></div>
+        </div>
+        <div class="field">
+          <label for="s-dotwords">Statement 6 Words (comma separated, e.g. Personal, thoughts, cut, into, living, motion)</label>
+          <input id="s-dotwords" type="text" />
+        </div>
+        <div class="subcard">
+          <div class="subcard-top"><strong>Skills &amp; Tools Marquee</strong><button type="button" class="btn btn-sec btn-sm" id="btn-add-srv">+ Add Tool</button></div>
+          <div id="services-list" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Showreel &amp; Visual Picks Sequence</h2><p>Drag chips to change playback sequence in Hero Showreel &amp; Motion Core.</p></div>
+          <button type="button" class="btn" id="btn-save-picks">Save Picks</button>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="p-herobg">Hero Background Cut</label><select id="p-herobg"></select></div>
+          <div class="field"><label for="p-cap1">Statement Capsule 1</label><select id="p-cap1"></select></div>
+          <div class="field"><label for="p-cap2">Statement Capsule 2</label><select id="p-cap2"></select></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-top">
+            <strong>Hero Showreel &amp; Motion Core Order</strong>
+            <div class="toolbar-grp">
+              <select id="p-reel-add" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px"></select>
+              <button type="button" class="btn btn-sec btn-sm" id="btn-add-reel">+ Add Cut</button>
+            </div>
+          </div>
+          <div class="seq-list" id="p-reel-seq"></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-top">
+            <strong>MY WORK Letter Fill Frames Order</strong>
+            <div class="toolbar-grp">
+              <select id="p-ow-add" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px"></select>
+              <button type="button" class="btn btn-sec btn-sm" id="btn-add-ow">+ Add Frame</button>
+            </div>
+          </div>
+          <div class="seq-list" id="p-ow-seq"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Collaborations -->
+    <section class="tab" id="tab-collab">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>03 · Career Journey Storyboard</h2><p>Drag ⋮⋮ handles to reorder acts, or edit client partnerships and jump targets.</p></div>
+          <div class="toolbar-grp">
+            <button type="button" class="btn btn-sec btn-sm" id="btn-add-act">+ Add Act</button>
+            <button type="button" class="btn" id="btn-save-acts">Save Collaborations</button>
+          </div>
+        </div>
+        <div id="acts-editor" style="display:grid;gap:16px"></div>
+      </div>
+    </section>
+
+    <!-- 6. About Page -->
+    <section class="tab" id="tab-about">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>About Page Header &amp; Closing</h2><p>Controls /about hero, portrait caption, closing manifesto, and SEO meta.</p></div>
+          <button type="button" class="btn" id="btn-save-about">Save About Page</button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="ab-est">Top Eyebrow</label><input id="ab-est" type="text" /></div>
+          <div class="field"><label for="ab-name">Display Name</label><input id="ab-name" type="text" /></div>
+          <div class="field full"><label for="ab-roles">Roles Line</label><input id="ab-roles" type="text" /></div>
+          <div class="field full"><label for="ab-quote">Pull Quote</label><input id="ab-quote" type="text" /></div>
+          <div class="field"><label for="ab-cap-name">Portrait Name</label><input id="ab-cap-name" type="text" /></div>
+          <div class="field"><label for="ab-cap-sub">Portrait Label</label><input id="ab-cap-sub" type="text" /></div>
+          <div class="field full"><label for="ab-close-line">Closing Statement</label><input id="ab-close-line" type="text" /></div>
+          <div class="field full"><label for="ab-close-cta">Closing Headline</label><input id="ab-close-cta" type="text" /></div>
+          <div class="field"><label for="ab-seo-title">Browser Page Title</label><input id="ab-seo-title" type="text" /></div>
+          <div class="field"><label for="ab-seo-desc">Meta Description</label><input id="ab-seo-desc" type="text" /></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-top"><strong>Manifesto Chapters (drag ⋮⋮ to reorder)</strong><button type="button" class="btn btn-sec btn-sm" id="btn-add-ch">+ Add Chapter</button></div>
+          <div id="chapters-editor" style="display:grid;gap:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Logo, SEO & Security -->
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Brand Logo</h2><p>Applies immediately to Navbar, Footer, Favicon, Apple Touch Icon, and Admin.</p></div>
+          <div class="toolbar-grp">
+            <span class="pill" id="logo-status">Default Logo.png</span>
+            <button type="button" class="btn btn-sec btn-sm" id="btn-reset-logo">Reset to Default</button>
+          </div>
+        </div>
+        <div class="logo-box">
+          <div class="logo-preview-wrap">
+            <img id="logo-preview" src="/logo.png" alt="Current brand logo" />
+            <small style="color:var(--mute);font-size:11.5px">Live preview</small>
+          </div>
+          <label class="dropzone" id="logo-drop">
+            <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            <strong style="color:var(--lime);font-size:14px">Drop new logo here or click to upload</strong>
+            <span style="font-size:12.5px;color:var(--mute)">PNG, JPEG, or WebP up to 2 MB. Square artwork works best.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Contact, Footer &amp; SEO</h2><p>Updates navbar email, footer CTA, wordmark, and search metadata.</p></div>
+          <button type="button" class="btn" id="btn-save-site-seo">Save Site &amp; SEO</button>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="st-email">Contact Email</label><input id="st-email" type="email" /></div>
+          <div class="field"><label for="st-fl1">Footer Line 1</label><input id="st-fl1" type="text" /></div>
+          <div class="field"><label for="st-fl2">Footer Line 2</label><input id="st-fl2" type="text" /></div>
+        </div>
+        <div class="field"><label for="st-title">Home Page Title</label><input id="st-title" type="text" /></div>
+        <div class="field"><label for="st-desc">Home Meta Description (leave blank for automatic)</label><textarea id="st-desc"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Account &amp; Session Security</h2><p id="sec-meta">PBKDF2-SHA512 + HMAC-SHA256 signed cookies + per-session CSRF</p></div>
+          <button type="button" class="btn btn-dan btn-sm" id="btn-logout-all">Log Out All Sessions</button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="sec-user">Admin Username</label><input id="sec-user" type="text" autocomplete="username" /></div>
+          <div class="field"><label for="sec-cur">Current Password (required)</label><input id="sec-cur" type="password" autocomplete="current-password" /></div>
+          <div class="field"><label for="sec-new">New Password (min 10 chars, optional if renaming only)</label><input id="sec-new" type="password" autocomplete="new-password" /></div>
+          <div class="field"><label for="sec-conf">Confirm New Password</label><input id="sec-conf" type="password" autocomplete="new-password" /></div>
+        </div>
+        <div class="toolbar-grp">
+          <button type="button" class="btn" id="btn-save-creds">Update Credentials</button>
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <div class="card-head">
+          <div><h2>Restore Defaults</h2><p>Reset any section back to built-in portfolio defaults.</p></div>
+        </div>
+        <div class="toolbar-grp">
+          <button type="button" class="btn btn-sec btn-sm" data-reset="works">Reset Works</button>
+          <button type="button" class="btn btn-sec btn-sm" data-reset="categories">Reset Categories</button>
+          <button type="button" class="btn btn-sec btn-sm" data-reset="picks">Reset Picks</button>
+          <button type="button" class="btn btn-sec btn-sm" data-reset="journeyActs">Reset Collaborations</button>
+          <button type="button" class="btn btn-sec btn-sm" data-reset="about">Reset About Page</button>
+          <button type="button" class="btn btn-dan btn-sm" data-reset="all">Reset Entire Site</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-box">
+    <button type="button" class="modal-x" id="confirm-close" aria-label="Close">&times;</button>
+    <h3 id="confirm-title" style="color:var(--lime)">Confirm Action</h3>
+    <p id="confirm-msg" style="font-size:13.5px;color:var(--mute)"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-sec" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-dan" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Category Modal -->
+<div class="modal" id="delcat-modal" role="dialog" aria-modal="true" aria-labelledby="delcat-title">
+  <div class="modal-box">
+    <button type="button" class="modal-x" id="delcat-close" aria-label="Close">&times;</button>
+    <h3 id="delcat-title" style="color:var(--lime)">Delete Category</h3>
+    <p id="delcat-msg" style="font-size:13.5px;color:var(--mute)"></p>
+    <div class="field" id="delcat-move-wrap">
+      <label for="delcat-move">What should happen to cuts in this category?</label>
+      <select id="delcat-move"></select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-sec" id="delcat-cancel">Cancel</button>
+      <button type="button" class="btn btn-dan" id="delcat-ok">Delete Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drive Library Modal -->
+<div class="modal" id="lib-modal" role="dialog" aria-modal="true" aria-labelledby="lib-title">
+  <div class="modal-box wide">
+    <button type="button" class="modal-x" id="lib-close" aria-label="Close">&times;</button>
+    <div class="card-head">
+      <div><h2 id="lib-title">Google Drive Crawled Library</h2><p>One-click import any clip from your crawled Drive folder into the published portfolio.</p></div>
+    </div>
+    <div class="toolbar">
+      <input id="lib-search" type="search" placeholder="Search Drive files..." style="flex:1;min-width:200px" />
+      <select id="lib-folder"><option value="">All Drive Folders</option></select>
+    </div>
+    <div class="lib-grid" id="lib-grid"></div>
+  </div>
+</div>
+
+<!-- Inline Cut Player Modal -->
+<div class="modal" id="play-modal" role="dialog" aria-modal="true" aria-labelledby="play-title">
+  <div class="modal-box wide">
+    <button type="button" class="modal-x" id="play-close" aria-label="Close">&times;</button>
+    <h3 id="play-title" style="color:var(--lime)">Cut Preview</h3>
+    <iframe class="player-frame" id="play-frame" title="Video preview" allow="autoplay; fullscreen"></iframe>
+  </div>
+</div>
+
+<script>
+(function () {
+  let state = { user: '', csrfToken: '', mustChangePassword: false, tokenVersion: 1, logoCustom: false, content: null, driveLibrary: [], driveStats: {}, streamStatus: {} };
+  let editingWorkId = null;
+  let editingCatName = null;
+  let delCatTarget = null;
+  let confirmCb = null;
+  let draftServices = [];
+  let draftReel = [];
+  let draftOwFills = [];
+  let draftActs = [];
+  let draftChapters = [];
+  let activeTab = 'overview';
+
+  const $ = (id) => document.getElementById(id);
+
+  function showAlert(msg, kind = 'ok') {
+    const el = $('alert');
+    el.className = 'alert show ' + (kind === 'err' ? 'alert-err' : 'alert-ok');
+    el.textContent = msg;
+    clearTimeout(showAlert._t);
+    showAlert._t = setTimeout(() => { el.className = 'alert'; el.textContent = ''; }, 5200);
+  }
+
+  async function api(url, opts = {}) {
+    const method = (opts.method || 'GET').toUpperCase();
+    const headers = Object.assign({}, opts.headers || {});
+    if (method !== 'GET' && method !== 'HEAD') {
+      headers['Content-Type'] = 'application/json';
+      headers['X-CSRF-Token'] = state.csrfToken;
+    }
+    const res = await fetch(url, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin' });
+    if (res.status === 401) {
+      location.href = '/admin/login';
+      throw new Error('Session expired');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+    return data;
+  }
+
+  // Reusable smooth drag-and-drop sorter (supports tables, cards, and horizontal chip sequences)
+  function attachDragList(container, itemSelector, handleSelector, onReorder, horizontal = false) {
+    let dragEl = null;
+    let placeAfter = false;
+    let allowDrag = !handleSelector;
+
+    container.addEventListener('pointerdown', (e) => {
+      if (!handleSelector) { allowDrag = true; return; }
+      allowDrag = Boolean(e.target.closest(handleSelector));
+    });
+
+    container.addEventListener('dragstart', (e) => {
+      const row = e.target.closest(itemSelector);
+      if (!row || !allowDrag) { e.preventDefault(); return; }
+      dragEl = row;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', row.dataset.dragKey || '');
+      requestAnimationFrame(() => row.classList.add('dragging'));
+    });
+
+    container.addEventListener('dragover', (e) => {
+      if (!dragEl) return;
+      e.preventDefault();
+      const target = e.target.closest(itemSelector);
+      container.querySelectorAll(itemSelector).forEach((el) => el.classList.remove('drop-before', 'drop-after'));
+      if (!target || target === dragEl) return;
+      const r = target.getBoundingClientRect();
+      placeAfter = horizontal ? (e.clientX > r.left + r.width / 2) : (e.clientY > r.top + r.height / 2);
+      target.classList.add(placeAfter ? 'drop-after' : 'drop-before');
+    });
+
+    container.addEventListener('drop', (e) => {
+      if (!dragEl) return;
+      e.preventDefault();
+      const target = e.target.closest(itemSelector);
+      container.querySelectorAll(itemSelector).forEach((el) => el.classList.remove('drop-before', 'drop-after'));
+      if (!target || target === dragEl) return;
+      const items = [...container.querySelectorAll(itemSelector)];
+      const fromIdx = items.indexOf(dragEl);
+      let toIdx = items.indexOf(target);
+      if (fromIdx < 0 || toIdx < 0) return;
+      if (placeAfter && fromIdx > toIdx) toIdx += 1;
+      if (!placeAfter && fromIdx < toIdx) toIdx -= 1;
+      if (fromIdx !== toIdx) onReorder(fromIdx, toIdx, dragEl.dataset.dragKey, target.dataset.dragKey);
+    });
+
+    container.addEventListener('dragend', () => {
+      if (dragEl) dragEl.classList.remove('dragging');
+      dragEl = null;
+      allowDrag = !handleSelector;
+      container.querySelectorAll(itemSelector).forEach((el) => el.classList.remove('drop-before', 'drop-after'));
+    });
+  }
+
+  function askConfirm(title, message, okLabel, onOk) {
+    $('confirm-title').textContent = title;
+    $('confirm-msg').textContent = message;
+    $('confirm-ok').textContent = okLabel || 'Confirm';
+    confirmCb = onOk;
+    $('confirm-modal').classList.add('open');
+  }
+  function closeConfirm() { confirmCb = null; $('confirm-modal').classList.remove('open'); }
+  $('confirm-close').addEventListener('click', closeConfirm);
+  $('confirm-cancel').addEventListener('click', closeConfirm);
+  $('confirm-ok').addEventListener('click', async () => {
+    const fn = confirmCb;
+    closeConfirm();
+    if (fn) await fn();
+  });
+
+  function closePlayModal() {
+    $('play-frame').src = 'about:blank';
+    $('play-modal').classList.remove('open');
+  }
+  $('play-close').addEventListener('click', closePlayModal);
+  function openPlayModal(id, title) {
+    $('play-title').textContent = title || 'Cut Preview';
+    $('play-frame').src = '/embed/' + encodeURIComponent(id);
+    $('play-modal').classList.add('open');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeConfirm();
+      $('lib-modal').classList.remove('open');
+      $('delcat-modal').classList.remove('open');
+      closePlayModal();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (activeTab === 'works') $('btn-save-work').click();
+      else if (activeTab === 'categories') $('btn-save-cat').click();
+      else if (activeTab === 'hero') $('btn-save-hero-copy').click();
+      else if (activeTab === 'collab') $('btn-save-acts').click();
+      else if (activeTab === 'about') $('btn-save-about').click();
+      else if (activeTab === 'settings') $('btn-save-site-seo').click();
+    }
+  });
+
+  function switchTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + name));
+    const titles = {
+      overview: ['Overview', 'Portfolio telemetry, Drive sync status, and quick links.'],
+      works: ['Works & Cuts', 'Drag rows to reorder, preview cuts inline, edit details, or import from Drive.'],
+      categories: ['Categories', 'Create, rename, delete, edit blurbs, and drag to reorder Work timeline chapters.'],
+      hero: ['Hero & Picks', 'Edit showreel copy, drag clip sequences, marquee tools, and phrase.'],
+      collab: ['Collaborations (03)', 'Drag acts to reorder and customize client partnerships.'],
+      about: ['About Page (/about)', 'Edit manifesto header, closing statement, and drag chapters to reorder.'],
+      settings: ['Logo, SEO & Security', 'Upload brand logo, edit footer SEO/contact, manage credentials & sessions.'],
+    };
+    const [t, sub] = titles[name] || ['Dashboard', ''];
+    $('page-title').textContent = t;
+    $('page-sub').textContent = sub;
+  }
+
+  document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  $('btn-go-sec').addEventListener('click', () => switchTab('settings'));
+  $('btn-go-logo').addEventListener('click', () => switchTab('settings'));
+  $('btn-reload').addEventListener('click', () => bootstrap().then(() => showAlert('Dashboard refreshed')));
+
+  // Sync Aspect dropdown <-> Wide/Sq checkboxes
+  $('w-aspect').addEventListener('change', () => {
+    const v = $('w-aspect').value;
+    $('w-wide').checked = (v === '16 / 9' || v === '4 / 3');
+    $('w-sq').checked = (v === '1 / 1');
+  });
+
+  function resetWorkForm() {
+    editingWorkId = null;
+    $('work-form-title').textContent = 'Add New Cut';
+    $('btn-save-work').textContent = 'Add Work';
+    $('w-top-wrap').style.display = '';
+    $('w-id').disabled = false;
+    $('w-id').value = '';
+    $('w-name').value = '';
+    $('w-folder').value = '';
+    $('w-aspect').value = '9 / 16';
+    $('w-embed').value = '';
+    $('w-view').value = '';
+    $('w-wide').checked = false;
+    $('w-sq').checked = false;
+    $('w-top').checked = false;
+  }
+  $('btn-cancel-work').addEventListener('click', resetWorkForm);
+
+  function resetCatForm() {
+    editingCatName = null;
+    $('cat-form-title').textContent = 'Create Category';
+    $('btn-save-cat').textContent = 'Add Category';
+    $('c-name').value = '';
+    $('c-blurb').value = '';
+  }
+  $('btn-cancel-cat').addEventListener('click', resetCatForm);
+
+  function refreshLogoImages() {
+    const v = state.content?.site?.logoVersion ? '?v=' + encodeURIComponent(state.content.site.logoVersion) : '';
+    $('side-logo').src = '/logo.png' + v;
+    $('logo-preview').src = '/logo.png' + v;
+    $('logo-status').textContent = state.logoCustom ? 'Custom Logo Active' : 'Default Logo.png';
+    $('logo-status').className = 'pill ' + (state.logoCustom ? 'pill-lime' : '');
+  }
+
+  function renderAll() {
+    const c = state.content;
+    const works = c.works || [];
+    const categories = c.categories || [];
+    const catNames = [...new Set([...categories.map((x) => x.name), ...works.map((w) => w.folderPath || 'Other')])];
+
+    $('signed-user').textContent = '@' + state.user;
+    $('logout-csrf').value = state.csrfToken;
+    $('security-warn').classList.toggle('show', !!state.mustChangePassword);
+    $('sec-user').value = state.user;
+    $('sec-meta').textContent = 'Session token version v' + state.tokenVersion + ' · PBKDF2-SHA512 + HMAC-SHA256 + CSRF';
+    refreshLogoImages();
+
+    $('cnt-works').textContent = works.length;
+    $('cnt-cats').textContent = categories.length;
+    $('cnt-acts').textContent = (c.journeyActs || []).length;
+    $('cnt-ch').textContent = (c.about?.chapters || []).length;
+    $('kpi-works').textContent = works.length;
+    $('kpi-cats').textContent = categories.length + ' categories';
+    $('kpi-cat-count').textContent = categories.length;
+    $('kpi-acts').textContent = (c.journeyActs || []).length;
+    $('kpi-ch').textContent = (c.about?.chapters || []).length + ' About chapters';
+    $('kpi-drive').textContent = state.driveStats?.totalVideos || 0;
+    const ss = state.streamStatus || {};
+    $('kpi-streams').textContent = (ss.streamsReady || 0) + ' cached in RAM';
+    $('crawl-url').value = state.driveStats?.rootFolderUrl || '';
+    $('crawl-meta').textContent = state.driveStats?.crawledAt
+      ? 'Last crawl: ' + new Date(state.driveStats.crawledAt).toLocaleString() + ' (' + (state.driveStats.totalVideos || 0) + ' files)'
+      : 'No local crawl index yet';
+
+    renderWorks(works, catNames);
+    renderCategories(categories, works);
+    renderHeroAndPicks(works, c.site || {}, c.picks || {});
+    renderActs(c.journeyActs || [], catNames);
+    renderAbout(c.about || {});
+    renderSettings(c.site || {});
+  }
+
+  // ---------------- Works CRUD + Smooth Drag Reorder ----------------
+  function renderWorks(works, catNames) {
+    const dl = $('folder-datalist');
+    dl.innerHTML = '';
+    const sel = $('works-filter');
+    const prevFilter = sel.value;
+    sel.innerHTML = '<option value="">All Categories</option>';
+    for (const cat of catNames) {
+      const o1 = document.createElement('option'); o1.value = cat; dl.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = cat; o2.textContent = cat; sel.appendChild(o2);
+    }
+    if (catNames.includes(prevFilter)) sel.value = prevFilter;
+
+    const q = $('works-search').value.trim().toLowerCase();
+    const f = sel.value;
+    const filtered = works.filter((w) => {
+      if (f && (w.folderPath || 'Other') !== f) return false;
+      if (q && !String(w.name).toLowerCase().includes(q) && !String(w.id).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $('works-shown').textContent = filtered.length + ' / ' + works.length + ' cuts';
+
+    const tbody = $('works-tbody');
+    tbody.innerHTML = '';
+    if (!filtered.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.style.color = 'var(--mute)';
+      td.textContent = 'No matching works.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const w of filtered) {
+      const tr = document.createElement('tr');
+      tr.className = 'drag-row';
+      tr.draggable = true;
+      tr.dataset.dragKey = w.id;
+
+      const tdGrip = document.createElement('td');
+      const grip = document.createElement('span');
+      grip.className = 'grip';
+      grip.title = 'Drag to reorder';
+      grip.textContent = '⋮⋮';
+      tdGrip.appendChild(grip);
+
+      const tdImg = document.createElement('td');
+      const tbtn = document.createElement('button');
+      tbtn.type = 'button'; tbtn.className = 'thumb-btn'; tbtn.title = 'Preview cut';
+      const img = document.createElement('img');
+      img.className = 'thumb';
+      img.src = '/thumb/' + encodeURIComponent(w.id) + '?w=480';
+      img.alt = '';
+      img.loading = 'lazy';
+      tbtn.appendChild(img);
+      tbtn.addEventListener('click', () => openPlayModal(w.id, w.name));
+      tdImg.appendChild(tbtn);
+
+      const tdTitle = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.style.display = 'block';
+      strong.textContent = w.name;
+      const code = document.createElement('span');
+      code.className = 'code';
+      code.textContent = w.id;
+      tdTitle.appendChild(strong);
+      tdTitle.appendChild(code);
+
+      const tdCat = document.createElement('td');
+      const chip = document.createElement('span');
+      chip.className = 'pill';
+      chip.textContent = w.folderPath || 'Other';
+      tdCat.appendChild(chip);
+
+      const tdAsp = document.createElement('td');
+      tdAsp.textContent = w.aspect || (w.wide ? '16 / 9' : '9 / 16');
+
+      const tdActs = document.createElement('td');
+      const actWrap = document.createElement('div');
+      actWrap.className = 'acts';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button'; editBtn.className = 'btn btn-sec btn-sm'; editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => startEditWork(w));
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'btn btn-dan btn-sm'; delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => askConfirm('Delete Cut', 'Remove "' + w.name + '" from your published portfolio?', 'Delete', async () => {
+        const res = await api('/api/admin/works/' + encodeURIComponent(w.id), { method: 'DELETE' });
+        state.content.works = res.works;
+        if (editingWorkId === w.id) resetWorkForm();
+        renderAll();
+        showAlert('Work removed');
+      }));
+      actWrap.appendChild(editBtn); actWrap.appendChild(delBtn);
+      tdActs.appendChild(actWrap);
+
+      tr.appendChild(tdGrip); tr.appendChild(tdImg); tr.appendChild(tdTitle); tr.appendChild(tdCat); tr.appendChild(tdAsp); tr.appendChild(tdActs);
+      tbody.appendChild(tr);
+    }
+  }
+
+  attachDragList($('works-tbody'), 'tr.drag-row', '.grip', async (fromVisibleIdx, toVisibleIdx) => {
+    const works = [...(state.content.works || [])];
+    const visIds = [...$('works-tbody').querySelectorAll('tr.drag-row')].map((r) => r.dataset.dragKey);
+    const visSet = new Set(visIds);
+    const slots = [];
+    works.forEach((w, idx) => { if (visSet.has(w.id)) slots.push(idx); });
+    if (slots.length !== visIds.length) return;
+    const [movedId] = visIds.splice(fromVisibleIdx, 1);
+    visIds.splice(toVisibleIdx, 0, movedId);
+    const byId = new Map(works.map((w) => [w.id, w]));
+    slots.forEach((slotIdx, pos) => { works[slotIdx] = byId.get(visIds[pos]); });
+    state.content.works = works;
+    renderWorks(works, [...new Set([...(state.content.categories || []).map((c) => c.name), ...works.map((w) => w.folderPath || 'Other')])]);
+    try {
+      await api('/api/admin/works/reorder', { method: 'PUT', body: { ids: works.map((w) => w.id) } });
+      showAlert('Work sequence saved');
+    } catch (e) { showAlert(e.message, 'err'); bootstrap(); }
+  });
+
+  $('works-search').addEventListener('input', () => {
+    const works = state.content.works || [];
+    const cats = [...new Set([...(state.content.categories || []).map((c) => c.name), ...works.map((w) => w.folderPath || 'Other')])];
+    renderWorks(works, cats);
+  });
+  $('works-filter').addEventListener('change', () => {
+    const works = state.content.works || [];
+    const cats = [...new Set([...(state.content.categories || []).map((c) => c.name), ...works.map((w) => w.folderPath || 'Other')])];
+    renderWorks(works, cats);
+  });
+
+  function startEditWork(w) {
+    editingWorkId = w.id;
+    $('work-form-title').textContent = 'Edit: ' + w.name;
+    $('btn-save-work').textContent = 'Update Work';
+    $('w-top-wrap').style.display = 'none';
+    $('w-id').disabled = true;
+    $('w-id').value = w.id;
+    $('w-name').value = w.name;
+    $('w-folder').value = w.folderPath || '';
+    $('w-aspect').value = w.aspect || (w.wide ? '16 / 9' : w.sq ? '1 / 1' : '9 / 16');
+    $('w-embed').value = w.embedUrl || '';
+    $('w-view').value = w.viewUrl || '';
+    $('w-wide').checked = !!w.wide;
+    $('w-sq').checked = !!w.sq;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('btn-save-work').addEventListener('click', async () => {
+    try {
+      const payload = {
+        id: $('w-id').value.trim(),
+        name: $('w-name').value.trim(),
+        folderPath: $('w-folder').value.trim(),
+        aspect: $('w-aspect').value,
+        wide: $('w-wide').checked,
+        sq: $('w-sq').checked,
+        embedUrl: $('w-embed').value.trim(),
+        viewUrl: $('w-view').value.trim(),
+        insertAtTop: $('w-top').checked,
+      };
+      const res = editingWorkId
+        ? await api('/api/admin/works/' + encodeURIComponent(editingWorkId), { method: 'PUT', body: payload })
+        : await api('/api/admin/works', { method: 'POST', body: payload });
+      state.content.works = res.works;
+      if (res.categories) state.content.categories = res.categories;
+      if (res.groupBlurbs) state.content.groupBlurbs = res.groupBlurbs;
+      const wasEdit = !!editingWorkId;
+      resetWorkForm();
+      renderAll();
+      showAlert(wasEdit ? 'Work updated' : 'Work added to portfolio');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  // ---------------- Category CRUD + Smooth Drag Reorder ----------------
+  function renderCategories(categories, works) {
+    $('cat-total-pill').textContent = categories.length + ' categories';
+    const counts = new Map();
+    for (const w of works) counts.set(w.folderPath || 'Other', (counts.get(w.folderPath || 'Other') || 0) + 1);
+
+    const tbody = $('cats-tbody');
+    tbody.innerHTML = '';
+    if (!categories.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6; td.style.color = 'var(--mute)'; td.textContent = 'No categories yet.';
+      tr.appendChild(td); tbody.appendChild(tr); return;
+    }
+
+    categories.forEach((cat, idx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'drag-row';
+      tr.draggable = true;
+      tr.dataset.dragKey = cat.name;
+
+      const tdGrip = document.createElement('td');
+      const grip = document.createElement('span');
+      grip.className = 'grip'; grip.title = 'Drag to reorder chapter'; grip.textContent = '⋮⋮';
+      tdGrip.appendChild(grip);
+
+      const tdIdx = document.createElement('td');
+      tdIdx.style.fontFamily = 'var(--mono)';
+      tdIdx.style.color = 'var(--lime)';
+      tdIdx.textContent = String(idx + 1).padStart(2, '0');
+
+      const tdName = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = cat.name;
+      tdName.appendChild(strong);
+
+      const tdCount = document.createElement('td');
+      const cntBtn = document.createElement('button');
+      cntBtn.type = 'button'; cntBtn.className = 'pill';
+      const n = counts.get(cat.name) || 0;
+      cntBtn.textContent = n + ' cut' + (n === 1 ? '' : 's');
+      cntBtn.title = 'View cuts in this category';
+      cntBtn.addEventListener('click', () => {
+        $('works-filter').value = cat.name;
+        switchTab('works');
+        renderWorks(state.content.works || [], [...new Set([...(state.content.categories || []).map((x) => x.name), ...(state.content.works || []).map((w) => w.folderPath || 'Other')])]);
+      });
+      tdCount.appendChild(cntBtn);
+
+      const tdBlurb = document.createElement('td');
+      tdBlurb.style.color = cat.blurb ? 'var(--mute)' : 'rgba(255,255,255,.3)';
+      tdBlurb.style.maxWidth = '360px';
+      tdBlurb.textContent = cat.blurb || 'No blurb set';
+
+      const tdActs = document.createElement('td');
+      const wrap = document.createElement('div'); wrap.className = 'acts';
+      const bEdit = document.createElement('button');
+      bEdit.type = 'button'; bEdit.className = 'btn btn-sec btn-sm'; bEdit.textContent = 'Edit';
+      bEdit.addEventListener('click', () => {
+        editingCatName = cat.name;
+        $('cat-form-title').textContent = 'Rename / Edit: ' + cat.name;
+        $('btn-save-cat').textContent = 'Update Category';
+        $('c-name').value = cat.name;
+        $('c-blurb').value = cat.blurb || '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      const bDel = document.createElement('button');
+      bDel.type = 'button'; bDel.className = 'btn btn-dan btn-sm'; bDel.textContent = 'Delete';
+      bDel.addEventListener('click', () => openDeleteCategoryModal(cat.name, n, categories));
+      wrap.appendChild(bEdit); wrap.appendChild(bDel);
+      tdActs.appendChild(wrap);
+
+      tr.appendChild(tdGrip); tr.appendChild(tdIdx); tr.appendChild(tdName); tr.appendChild(tdCount); tr.appendChild(tdBlurb); tr.appendChild(tdActs);
+      tbody.appendChild(tr);
+    });
+  }
+
+  attachDragList($('cats-tbody'), 'tr.drag-row', '.grip', async (fromIdx, toIdx) => {
+    const list = [...(state.content.categories || [])];
+    const [moved] = list.splice(fromIdx, 1);
+    list.splice(toIdx, 0, moved);
+    state.content.categories = list;
+    renderCategories(list, state.content.works || []);
+    try {
+      const res = await api('/api/admin/categories/reorder', { method: 'PUT', body: { names: list.map((c) => c.name) } });
+      state.content.categories = res.categories;
+      state.content.groupBlurbs = res.groupBlurbs;
+      showAlert('Category sequence saved');
+    } catch (e) { showAlert(e.message, 'err'); bootstrap(); }
+  });
+
+  $('btn-save-cat').addEventListener('click', async () => {
+    try {
+      const payload = { name: $('c-name').value.trim(), blurb: $('c-blurb').value.trim() };
+      const res = editingCatName
+        ? await api('/api/admin/categories/' + encodeURIComponent(editingCatName), { method: 'PUT', body: payload })
+        : await api('/api/admin/categories', { method: 'POST', body: payload });
+      state.content.categories = res.categories;
+      state.content.groupBlurbs = res.groupBlurbs;
+      if (res.works) state.content.works = res.works;
+      if (res.journeyActs) state.content.journeyActs = res.journeyActs;
+      const wasEdit = !!editingCatName;
+      resetCatForm();
+      renderAll();
+      showAlert(wasEdit ? 'Category updated across portfolio' : 'Category created');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  function openDeleteCategoryModal(name, count, categories) {
+    delCatTarget = name;
+    $('delcat-msg').textContent = count > 0
+      ? 'Category "' + name + '" contains ' + count + ' cut(s).'
+      : 'Delete empty category "' + name + '"?';
+    const wrap = $('delcat-move-wrap');
+    const sel = $('delcat-move');
+    sel.innerHTML = '';
+    if (count > 0) {
+      wrap.style.display = '';
+      for (const c of categories) {
+        if (c.name === name) continue;
+        const o = document.createElement('option');
+        o.value = c.name;
+        o.textContent = 'Move ' + count + ' cut(s) into "' + c.name + '"';
+        sel.appendChild(o);
+      }
+      const delOpt = document.createElement('option');
+      delOpt.value = '__delete_works__';
+      delOpt.textContent = 'Permanently remove the ' + count + ' cut(s) too';
+      sel.appendChild(delOpt);
+    } else {
+      wrap.style.display = 'none';
+    }
+    $('delcat-modal').classList.add('open');
+  }
+  $('delcat-close').addEventListener('click', () => $('delcat-modal').classList.remove('open'));
+  $('delcat-cancel').addEventListener('click', () => $('delcat-modal').classList.remove('open'));
+  $('delcat-ok').addEventListener('click', async () => {
+    if (!delCatTarget) return;
+    try {
+      const moveTo = $('delcat-move-wrap').style.display === 'none' ? '' : $('delcat-move').value;
+      const res = await api('/api/admin/categories/' + encodeURIComponent(delCatTarget), { method: 'DELETE', body: { moveTo } });
+      state.content.categories = res.categories;
+      state.content.works = res.works;
+      state.content.groupBlurbs = res.groupBlurbs;
+      state.content.journeyActs = res.journeyActs;
+      if (editingCatName === delCatTarget) resetCatForm();
+      delCatTarget = null;
+      $('delcat-modal').classList.remove('open');
+      renderAll();
+      showAlert('Category deleted');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  // ---------------- Drive Library Modal ----------------
+  function openLibraryModal() {
+    const lib = state.driveLibrary || [];
+    const sel = $('lib-folder');
+    const folders = [...new Set(lib.map((v) => v.folderPath || 'Other'))];
+    sel.innerHTML = '<option value="">All Drive Folders</option>';
+    for (const f of folders) {
+      const o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o);
+    }
+    renderLibGrid();
+    $('lib-modal').classList.add('open');
+  }
+  function renderLibGrid() {
+    const grid = $('lib-grid');
+    const lib = state.driveLibrary || [];
+    const activeIds = new Set((state.content?.works || []).map((w) => w.id));
+    const q = $('lib-search').value.trim().toLowerCase();
+    const f = $('lib-folder').value;
+    const filtered = lib.filter((v) => {
+      if (f && v.folderPath !== f) return false;
+      if (q && !v.name.toLowerCase().includes(q) && !v.folderPath.toLowerCase().includes(q)) return false;
+      return true;
+    }).slice(0, 60);
+    grid.innerHTML = '';
+    if (!filtered.length) { grid.textContent = 'No crawled videos match your filter.'; return; }
+    for (const v of filtered) {
+      const card = document.createElement('div'); card.className = 'lib-item';
+      const img = document.createElement('img'); img.src = '/thumb/' + encodeURIComponent(v.id) + '?w=480'; img.alt = ''; img.loading = 'lazy';
+      const title = document.createElement('strong'); title.textContent = v.name;
+      const small = document.createElement('small'); small.textContent = v.folderPath + ' · ' + v.aspect;
+      const btn = document.createElement('button'); btn.type = 'button';
+      const added = activeIds.has(v.id);
+      btn.className = 'btn btn-sm ' + (added ? 'btn-sec' : '');
+      btn.textContent = added ? 'Already Published' : '+ Import Cut';
+      btn.disabled = added;
+      btn.addEventListener('click', async () => {
+        try {
+          const res = await api('/api/admin/works', { method: 'POST', body: v });
+          state.content.works = res.works;
+          if (res.categories) state.content.categories = res.categories;
+          renderAll();
+          renderLibGrid();
+          showAlert('Imported "' + v.name + '"');
+        } catch (e) { showAlert(e.message, 'err'); }
+      });
+      card.appendChild(img); card.appendChild(title); card.appendChild(small); card.appendChild(btn);
+      grid.appendChild(card);
+    }
+  }
+  $('btn-open-lib').addEventListener('click', openLibraryModal);
+  $('btn-browse-lib-ov').addEventListener('click', openLibraryModal);
+  $('lib-close').addEventListener('click', () => $('lib-modal').classList.remove('open'));
+  $('lib-search').addEventListener('input', renderLibGrid);
+  $('lib-folder').addEventListener('change', renderLibGrid);
+
+  $('btn-sync-drive').addEventListener('click', async () => {
+    const btn = $('btn-sync-drive');
+    btn.disabled = true; btn.textContent = 'Syncing...';
+    try {
+      const res = await api('/api/crawl', { method: 'POST', body: { url: $('crawl-url').value.trim() } });
+      await bootstrap();
+      showAlert('Drive crawl finished: ' + res.totalVideos + ' videos across ' + res.totalFolders + ' folders');
+    } catch (e) { showAlert(e.message, 'err'); }
+    finally { btn.disabled = false; btn.textContent = 'Sync Drive Folder'; }
+  });
+
+  // ---------------- Hero, Services & Drag-Ordered Picks ----------------
+  function renderServicesList() {
+    const box = $('services-list');
+    box.innerHTML = '';
+    draftServices.forEach((s, i) => {
+      const row = document.createElement('div'); row.className = 'grid3';
+      const f1 = document.createElement('div'); f1.className = 'field';
+      const i1 = document.createElement('input'); i1.type = 'text'; i1.value = s.label || ''; i1.placeholder = 'Tool or craft label';
+      i1.addEventListener('input', () => { draftServices[i].label = i1.value; });
+      f1.appendChild(i1);
+
+      const f2 = document.createElement('div'); f2.className = 'field';
+      const sel = document.createElement('select');
+      [['pr', 'Premiere Pro (Pr)'], ['ae', 'After Effects (Ae)'], ['capcut', 'CapCut'], ['none', 'Text only']].forEach(([val, txt]) => {
+        const o = document.createElement('option'); o.value = val; o.textContent = txt; sel.appendChild(o);
+      });
+      sel.value = s.logo || 'none';
+      sel.addEventListener('change', () => { draftServices[i].logo = sel.value; });
+      f2.appendChild(sel);
+
+      const f3 = document.createElement('div'); f3.style.display = 'flex'; f3.style.alignItems = 'center';
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn btn-dan btn-sm'; rm.textContent = 'Remove';
+      rm.addEventListener('click', () => { draftServices.splice(i, 1); renderServicesList(); });
+      f3.appendChild(rm);
+      row.appendChild(f1); row.appendChild(f2); row.appendChild(f3);
+      box.appendChild(row);
+    });
+  }
+  $('btn-add-srv').addEventListener('click', () => { draftServices.push({ label: '', logo: 'none' }); renderServicesList(); });
+
+  function renderSeqChips(boxId, list, worksById) {
+    const box = $(boxId);
+    box.innerHTML = '';
+    list.forEach((id, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'seq-pill';
+      chip.draggable = true;
+      chip.dataset.dragKey = String(i);
+      const num = document.createElement('b'); num.textContent = String(i + 1).padStart(2, '0');
+      const txt = document.createElement('span'); txt.textContent = worksById.get(id)?.name || id;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'seq-x'; x.title = 'Remove'; x.textContent = '×';
+      x.addEventListener('click', () => { list.splice(i, 1); renderSeqChips(boxId, list, worksById); });
+      chip.appendChild(num); chip.appendChild(txt); chip.appendChild(x);
+      box.appendChild(chip);
+    });
+  }
+
+  attachDragList($('p-reel-seq'), '.seq-pill', null, (fromIdx, toIdx) => {
+    const [m] = draftReel.splice(fromIdx, 1);
+    draftReel.splice(toIdx, 0, m);
+    renderSeqChips('p-reel-seq', draftReel, new Map((state.content.works || []).map((w) => [w.id, w])));
+  }, true);
+  attachDragList($('p-ow-seq'), '.seq-pill', null, (fromIdx, toIdx) => {
+    const [m] = draftOwFills.splice(fromIdx, 1);
+    draftOwFills.splice(toIdx, 0, m);
+    renderSeqChips('p-ow-seq', draftOwFills, new Map((state.content.works || []).map((w) => [w.id, w])));
+  }, true);
+
+  function renderHeroAndPicks(works, site, picks) {
+    $('s-brand').value = site.brandName || '';
+    $('s-h1-top').value = site.heroNameTop || '';
+    $('s-h1-bot').value = site.heroNameBottom || '';
+    $('s-eyebrow').value = site.heroEyebrow || '';
+    $('s-lead').value = site.heroLead || '';
+    $('s-em').value = site.heroEm || '';
+    $('s-tail').value = site.heroTail || '';
+    $('s-cta1').value = site.heroPrimaryCta || '';
+    $('s-cta2').value = site.heroSecondaryCta || '';
+    $('s-cw-kicker').value = site.creativeKicker || '';
+    $('s-cw-sub').value = site.creativeSub || '';
+    $('s-cw-cta').value = site.creativeCta || '';
+    $('s-wk-eyebrow').value = site.workEyebrow || '';
+    $('s-col-eyebrow').value = site.collabEyebrow || '';
+    $('s-col-title').value = site.collabTitle || '';
+    $('s-dotwords').value = (site.dotWords || []).join(', ');
+    draftServices = (site.services || []).map((x) => ({ label: x.label, logo: x.logo || 'none' }));
+    renderServicesList();
+
+    for (const selId of ['p-herobg', 'p-cap1', 'p-cap2', 'p-reel-add', 'p-ow-add']) {
+      const sel = $(selId);
+      sel.innerHTML = '';
+      for (const w of works) {
+        const o = document.createElement('option');
+        o.value = w.id; o.textContent = w.name + ' (' + (w.folderPath || 'Other') + ')';
+        sel.appendChild(o);
+      }
+    }
+    $('p-herobg').value = picks.heroBg || (works[0] && works[0].id) || '';
+    $('p-cap1').value = (picks.capsules && picks.capsules[0]) || (works[0] && works[0].id) || '';
+    $('p-cap2').value = (picks.capsules && picks.capsules[1]) || (works[0] && works[0].id) || '';
+    draftReel = [...(picks.reel || [])];
+    draftOwFills = [...(picks.owFills || [])];
+    const byId = new Map(works.map((w) => [w.id, w]));
+    renderSeqChips('p-reel-seq', draftReel, byId);
+    renderSeqChips('p-ow-seq', draftOwFills, byId);
+  }
+
+  $('btn-add-reel').addEventListener('click', () => {
+    const id = $('p-reel-add').value;
+    if (id && !draftReel.includes(id) && draftReel.length < 12) {
+      draftReel.push(id);
+      renderSeqChips('p-reel-seq', draftReel, new Map((state.content.works || []).map((w) => [w.id, w])));
+    }
+  });
+  $('btn-add-ow').addEventListener('click', () => {
+    const id = $('p-ow-add').value;
+    if (id && draftOwFills.length < 8) {
+      draftOwFills.push(id);
+      renderSeqChips('p-ow-seq', draftOwFills, new Map((state.content.works || []).map((w) => [w.id, w])));
+    }
+  });
+
+  $('btn-save-hero-copy').addEventListener('click', async () => {
+    try {
+      const words = $('s-dotwords').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const body = {
+        ...state.content.site,
+        brandName: $('s-brand').value,
+        heroNameTop: $('s-h1-top').value,
+        heroNameBottom: $('s-h1-bot').value,
+        heroEyebrow: $('s-eyebrow').value,
+        heroLead: $('s-lead').value,
+        heroEm: $('s-em').value,
+        heroTail: $('s-tail').value,
+        heroPrimaryCta: $('s-cta1').value,
+        heroSecondaryCta: $('s-cta2').value,
+        creativeKicker: $('s-cw-kicker').value,
+        creativeSub: $('s-cw-sub').value,
+        creativeCta: $('s-cw-cta').value,
+        workEyebrow: $('s-wk-eyebrow').value,
+        collabEyebrow: $('s-col-eyebrow').value,
+        collabTitle: $('s-col-title').value,
+        dotWords: words,
+        services: draftServices.filter((s) => s.label.trim()),
+      };
+      const res = await api('/api/admin/site', { method: 'PUT', body });
+      state.content.site = res.site;
+      renderAll();
+      showAlert('Hero & copy updated');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  $('btn-save-picks').addEventListener('click', async () => {
+    try {
+      const body = {
+        heroBg: $('p-herobg').value,
+        capsules: [$('p-cap1').value, $('p-cap2').value],
+        reel: draftReel,
+        owFills: draftOwFills,
+      };
+      const res = await api('/api/admin/picks', { method: 'PUT', body });
+      state.content.picks = res.picks;
+      showAlert('Featured picks sequence saved');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  // ---------------- Collaborations (Journey Acts + Drag Reorder) ----------------
+  function renderActs(acts, catNames) {
+    draftActs = JSON.parse(JSON.stringify(acts || []));
+    drawActsEditor(catNames);
+  }
+  function drawActsEditor(catNames) {
+    const box = $('acts-editor');
+    box.innerHTML = '';
+    draftActs.forEach((act, idx) => {
+      const card = document.createElement('div');
+      card.className = 'subcard drag-card';
+      card.draggable = true;
+      card.dataset.dragKey = String(idx);
+
+      const top = document.createElement('div'); top.className = 'subcard-top';
+      const left = document.createElement('div'); left.style.display = 'flex'; left.style.alignItems = 'center'; left.style.gap = '10px';
+      const grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⋮⋮'; grip.title = 'Drag to reorder act';
+      const titleEl = document.createElement('strong'); titleEl.textContent = 'Act ' + (act.step || idx + 1) + ' · ' + (act.label || 'Untitled');
+      left.appendChild(grip); left.appendChild(titleEl);
+      const btns = document.createElement('div'); btns.className = 'acts';
+      const bAddIt = document.createElement('button'); bAddIt.type = 'button'; bAddIt.className = 'btn btn-sec btn-sm'; bAddIt.textContent = '+ Client';
+      bAddIt.addEventListener('click', () => { act.items = act.items || []; act.items.push({ name: '', role: '', links: [], chapter: '' }); drawActsEditor(catNames); });
+      const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'btn btn-dan btn-sm'; bDel.textContent = 'Remove Act';
+      bDel.addEventListener('click', () => { draftActs.splice(idx, 1); drawActsEditor(catNames); });
+      btns.appendChild(bAddIt); btns.appendChild(bDel);
+      top.appendChild(left); top.appendChild(btns);
+      card.appendChild(top);
+
+      const grid = document.createElement('div'); grid.className = 'grid3';
+      const mkInp = (lbl, val, onCh, full = false) => {
+        const d = document.createElement('div'); d.className = 'field' + (full ? ' full' : '');
+        const l = document.createElement('label'); l.textContent = lbl;
+        const i = document.createElement('input'); i.type = 'text'; i.value = val || '';
+        i.addEventListener('input', () => onCh(i.value));
+        d.appendChild(l); d.appendChild(i); return d;
+      };
+      grid.appendChild(mkInp('Step', act.step, (v) => { act.step = v; }));
+      grid.appendChild(mkInp('Tab Label', act.label, (v) => { act.label = v; titleEl.textContent = 'Act ' + (act.step || idx + 1) + ' · ' + v; }));
+      grid.appendChild(mkInp('Kicker', act.kicker, (v) => { act.kicker = v; }));
+      grid.appendChild(mkInp('Headline', act.title, (v) => { act.title = v; }, true));
+      grid.appendChild(mkInp('Short Story (optional)', act.story, (v) => { act.story = v; }, true));
+      grid.appendChild(mkInp('Metric Badges (comma separated)', (act.metrics || []).join(', '), (v) => {
+        act.metrics = v.split(',').map((s) => s.trim()).filter(Boolean);
+      }, true));
+      card.appendChild(grid);
+
+      (act.items || []).forEach((it, j) => {
+        const iRow = document.createElement('div'); iRow.className = 'item-row';
+        const iTop = document.createElement('div'); iTop.className = 'subcard-top';
+        const iStrong = document.createElement('strong'); iStrong.style.color = 'var(--ink)'; iStrong.textContent = 'Partner #' + (j + 1);
+        const iDel = document.createElement('button'); iDel.type = 'button'; iDel.className = 'btn btn-dan btn-sm'; iDel.textContent = 'Remove';
+        iDel.addEventListener('click', () => { act.items.splice(j, 1); drawActsEditor(catNames); });
+        iTop.appendChild(iStrong); iTop.appendChild(iDel);
+        iRow.appendChild(iTop);
+
+        const ig = document.createElement('div'); ig.className = 'grid3';
+        ig.appendChild(mkInp('Client / Studio Name', it.name, (v) => { it.name = v; }));
+        ig.appendChild(mkInp('Role / Deliverable', it.role, (v) => { it.role = v; }));
+
+        const chField = document.createElement('div'); chField.className = 'field';
+        const chLbl = document.createElement('label'); chLbl.textContent = 'Jump-to-Work Chapter';
+        const chSel = document.createElement('select');
+        const emptyOpt = document.createElement('option'); emptyOpt.value = ''; emptyOpt.textContent = 'None'; chSel.appendChild(emptyOpt);
+        for (const cat of catNames) { const o = document.createElement('option'); o.value = cat; o.textContent = cat; chSel.appendChild(o); }
+        chSel.value = it.chapter || '';
+        chSel.addEventListener('change', () => { it.chapter = chSel.value; });
+        chField.appendChild(chLbl); chField.appendChild(chSel);
+        ig.appendChild(chField);
+
+        const linksField = document.createElement('div'); linksField.className = 'field full';
+        const linksLbl = document.createElement('label'); linksLbl.textContent = 'Links (one per line: Label | https://url)';
+        const linksTa = document.createElement('textarea');
+        linksTa.style.minHeight = '54px';
+        linksTa.value = (it.links || []).map((p) => p[0] + ' | ' + p[1]).join('\n');
+        linksTa.addEventListener('input', () => {
+          it.links = linksTa.value.split('\n').map((ln) => {
+            const parts = ln.split('|');
+            if (parts.length < 2) return null;
+            return [parts[0].trim(), parts.slice(1).join('|').trim()];
+          }).filter(Boolean);
+        });
+        linksField.appendChild(linksLbl); linksField.appendChild(linksTa);
+        ig.appendChild(linksField);
+
+        iRow.appendChild(ig);
+        card.appendChild(iRow);
+      });
+      box.appendChild(card);
+    });
+  }
+  attachDragList($('acts-editor'), '.subcard.drag-card', '.grip', (fromIdx, toIdx) => {
+    const [m] = draftActs.splice(fromIdx, 1);
+    draftActs.splice(toIdx, 0, m);
+    drawActsEditor([...new Set((state.content.categories || []).map((c) => c.name))]);
+  });
+  $('btn-add-act').addEventListener('click', () => {
+    draftActs.push({ step: String(draftActs.length + 1).padStart(2, '0'), label: 'New Act', kicker: '', title: 'New milestone.', story: '', metrics: [], items: [] });
+    drawActsEditor([...new Set((state.content.categories || []).map((c) => c.name))]);
+  });
+  $('btn-save-acts').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/admin/journey', { method: 'PUT', body: { journeyActs: draftActs } });
+      state.content.journeyActs = res.journeyActs;
+      renderAll();
+      showAlert('Collaborations updated');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  // ---------------- About Page + Drag-Ordered Chapters ----------------
+  function renderAbout(ab) {
+    $('ab-est').value = ab.est || '';
+    $('ab-name').value = ab.name || '';
+    $('ab-roles').value = ab.roles || '';
+    $('ab-quote').value = ab.quote || '';
+    $('ab-cap-name').value = ab.captionName || '';
+    $('ab-cap-sub').value = ab.captionSub || '';
+    $('ab-close-line').value = ab.closingLine || '';
+    $('ab-close-cta').value = ab.closingCta || '';
+    $('ab-seo-title').value = ab.title || '';
+    $('ab-seo-desc').value = ab.desc || '';
+    draftChapters = JSON.parse(JSON.stringify(ab.chapters || []));
+    drawChaptersEditor();
+  }
+  function drawChaptersEditor() {
+    const box = $('chapters-editor');
+    box.innerHTML = '';
+    draftChapters.forEach((ch, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'item-row drag-card';
+      wrap.draggable = true;
+      wrap.dataset.dragKey = String(idx);
+
+      const top = document.createElement('div'); top.className = 'subcard-top';
+      const left = document.createElement('div'); left.style.display = 'flex'; left.style.alignItems = 'center'; left.style.gap = '10px';
+      const grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⋮⋮'; grip.title = 'Drag to reorder chapter';
+      const st = document.createElement('strong'); st.textContent = (ch.num || '') + ' / ' + (ch.title || '');
+      left.appendChild(grip); left.appendChild(st);
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn btn-dan btn-sm'; rm.textContent = 'Remove';
+      rm.addEventListener('click', () => { draftChapters.splice(idx, 1); drawChaptersEditor(); });
+      top.appendChild(left); top.appendChild(rm);
+      wrap.appendChild(top);
+
+      const g = document.createElement('div'); g.className = 'grid2';
+      const mkF = (lbl, val, cb) => {
+        const d = document.createElement('div'); d.className = 'field';
+        const l = document.createElement('label'); l.textContent = lbl;
+        const i = document.createElement('input'); i.type = 'text'; i.value = val || '';
+        i.addEventListener('input', () => cb(i.value));
+        d.appendChild(l); d.appendChild(i); return d;
+      };
+      g.appendChild(mkF('Number', ch.num, (v) => { ch.num = v; st.textContent = v + ' / ' + ch.title; }));
+      g.appendChild(mkF('Chapter Title', ch.title, (v) => { ch.title = v; st.textContent = ch.num + ' / ' + v; }));
+      const pf = document.createElement('div'); pf.className = 'field full';
+      const pl = document.createElement('label'); pl.textContent = 'Paragraphs (separate paragraphs with a blank line)';
+      const pt = document.createElement('textarea'); pt.style.minHeight = '120px';
+      pt.value = (ch.paragraphs || []).join('\n\n');
+      pt.addEventListener('input', () => {
+        ch.paragraphs = pt.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+      });
+      pf.appendChild(pl); pf.appendChild(pt);
+      g.appendChild(pf);
+      wrap.appendChild(g);
+      box.appendChild(wrap);
+    });
+  }
+  attachDragList($('chapters-editor'), '.item-row.drag-card', '.grip', (fromIdx, toIdx) => {
+    const [m] = draftChapters.splice(fromIdx, 1);
+    draftChapters.splice(toIdx, 0, m);
+    drawChaptersEditor();
+  });
+  $('btn-add-ch').addEventListener('click', () => {
+    const n = draftChapters.length + 1;
+    draftChapters.push({ id: 'ch-' + n, num: String(n).padStart(2, '0'), title: 'NEW CHAPTER', paragraphs: ['Write chapter text here.'] });
+    drawChaptersEditor();
+  });
+  $('btn-save-about').addEventListener('click', async () => {
+    try {
+      const body = {
+        est: $('ab-est').value,
+        name: $('ab-name').value,
+        roles: $('ab-roles').value,
+        quote: $('ab-quote').value,
+        captionName: $('ab-cap-name').value,
+        captionSub: $('ab-cap-sub').value,
+        closingLine: $('ab-close-line').value,
+        closingCta: $('ab-close-cta').value,
+        title: $('ab-seo-title').value,
+        desc: $('ab-seo-desc').value,
+        chapters: draftChapters,
+      };
+      const res = await api('/api/admin/about', { method: 'PUT', body });
+      state.content.about = res.about;
+      renderAll();
+      showAlert('About page saved');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  // ---------------- Logo Upload / Reset + Site SEO + Security ----------------
+  async function handleLogoFile(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { showAlert('Logo must be under 2 MB.', 'err'); return; }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api('/api/admin/logo', { method: 'POST', body: { dataUrl: reader.result } });
+        state.content.site = { ...(state.content.site || {}), logoVersion: res.logoVersion };
+        state.logoCustom = true;
+        refreshLogoImages();
+        showAlert('Brand logo updated everywhere');
+      } catch (e) { showAlert(e.message, 'err'); }
+    };
+    reader.readAsDataURL(file);
+  }
+  $('logo-file').addEventListener('change', (e) => { handleLogoFile(e.target.files[0]); e.target.value = ''; });
+  const drop = $('logo-drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (e.dataTransfer.files[0]) handleLogoFile(e.dataTransfer.files[0]);
+  });
+  $('btn-reset-logo').addEventListener('click', () => {
+    askConfirm('Reset Logo', 'Revert back to the bundled default Logo.png?', 'Reset Logo', async () => {
+      const res = await api('/api/admin/logo/reset', { method: 'POST', body: {} });
+      state.content.site = { ...(state.content.site || {}), logoVersion: res.logoVersion };
+      state.logoCustom = false;
+      refreshLogoImages();
+      showAlert('Restored default Logo.png');
+    });
+  });
+
+  function renderSettings(site) {
+    $('st-email').value = site.contactEmail || '';
+    $('st-fl1').value = site.footerLine1 || '';
+    $('st-fl2').value = site.footerLine2 || '';
+    $('st-title').value = site.pageTitle || '';
+    $('st-desc').value = site.metaDesc || '';
+  }
+  $('btn-save-site-seo').addEventListener('click', async () => {
+    try {
+      const body = {
+        ...state.content.site,
+        contactEmail: $('st-email').value.trim(),
+        footerLine1: $('st-fl1').value,
+        footerLine2: $('st-fl2').value,
+        pageTitle: $('st-title').value,
+        metaDesc: $('st-desc').value,
+      };
+      const res = await api('/api/admin/site', { method: 'PUT', body });
+      state.content.site = res.site;
+      renderAll();
+      showAlert('Site & SEO settings saved');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  $('btn-save-creds').addEventListener('click', async () => {
+    const newPassword = $('sec-new').value;
+    const confirmPassword = $('sec-conf').value;
+    if (newPassword && newPassword !== confirmPassword) {
+      showAlert('New password confirmation does not match.', 'err');
+      return;
+    }
+    try {
+      const res = await api('/api/admin/security/credentials', {
+        method: 'POST',
+        body: {
+          currentPassword: $('sec-cur').value,
+          newUsername: $('sec-user').value.trim(),
+          newPassword,
+        },
+      });
+      state.user = res.user;
+      state.csrfToken = res.csrfToken;
+      state.mustChangePassword = false;
+      state.tokenVersion += 1;
+      $('sec-cur').value = ''; $('sec-new').value = ''; $('sec-conf').value = '';
+      renderAll();
+      showAlert('Credentials updated and older sessions invalidated.');
+    } catch (e) { showAlert(e.message, 'err'); }
+  });
+
+  $('btn-logout-all').addEventListener('click', () => {
+    askConfirm('Revoke All Sessions', 'This will sign out every device including this browser. Continue?', 'Revoke All', async () => {
+      await api('/api/admin/security/logout-all', { method: 'POST', body: {} });
+      location.href = '/admin/login';
+    });
+  });
+
+  document.querySelectorAll('[data-reset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sec = btn.dataset.reset;
+      askConfirm('Restore Defaults', 'Reset "' + sec + '" back to built-in defaults? Current edits to this section will be overwritten.', 'Reset', async () => {
+        const res = await api('/api/admin/reset', { method: 'POST', body: { section: sec } });
+        state.content = res.content;
+        renderAll();
+        showAlert('Restored default "' + sec + '"');
+      });
+    });
+  });
+
+  async function bootstrap() {
+    const data = await api('/api/admin/bootstrap');
+    state = data;
+    renderAll();
+  }
+
+  bootstrap().catch((e) => showAlert(e.message, 'err'));
+})();
+</script>
+</body>
+</html>
