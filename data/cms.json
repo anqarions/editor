@@ -72,45 +72,53 @@
       "id": "1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP",
       "ytId": "2rcMS19X-zA",
       "name": "Guangdong Tour",
-      "folderPath": "Chinese Time Luca Maxim",
+      "folderPath": "Luca Maxim",
       "aspect": "4 / 3",
       "ar": 1.3333333333333333,
       "wide": true,
+      "sq": false,
       "embedUrl": "https://www.youtube.com/embed/2rcMS19X-zA",
-      "viewUrl": "https://drive.google.com/file/d/1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP/view"
+      "viewUrl": "https://youtu.be/2rcMS19X-zA",
+      "createdAt": "2026-12-14T10:13:02.191Z",
+      "updatedAt": "2026-12-14T10:13:02.191Z"
     },
     {
       "id": "196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG",
       "ytId": "E8V0jredeUs",
       "name": "The Year Is 2004",
-      "folderPath": "Chinese Time Luca Maxim",
+      "folderPath": "Luca Maxim",
       "aspect": "4 / 3",
-      "ar": 1.3445378151260505,
+      "ar": 1.3333333333333333,
       "wide": true,
+      "sq": false,
       "embedUrl": "https://www.youtube.com/embed/E8V0jredeUs",
-      "viewUrl": "https://drive.google.com/file/d/196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG/view"
+      "viewUrl": "https://youtu.be/E8V0jredeUs",
+      "createdAt": "2026-12-14T10:13:44.104Z",
+      "updatedAt": "2026-12-14T10:13:44.104Z"
     },
     {
       "id": "yt-uP1VIT2YIDA",
       "ytId": "uP1VIT2YIDA",
       "name": "Whiteboy Skyrim",
-      "folderPath": "Chinese Time Luca Maxim",
+      "folderPath": "Luca Maxim",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
       "embedUrl": "https://www.youtube.com/embed/uP1VIT2YIDA",
-      "viewUrl": "https://youtu.be/uP1VIT2YIDA"
+      "viewUrl": "https://youtu.be/uP1VIT2YIDA",
+      "updatedAt": "2026-12-14T10:09:42.810Z"
     },
     {
       "id": "yt-cNFjw5YBouA",
       "ytId": "cNFjw5YBouA",
       "name": "Baku Athletics",
-      "folderPath": "Chinese Time Luca Maxim",
+      "folderPath": "Luca Maxim",
       "aspect": "4 / 3",
       "ar": 1.3333333333333333,
       "wide": true,
       "embedUrl": "https://www.youtube.com/embed/cNFjw5YBouA",
-      "viewUrl": "https://youtu.be/cNFjw5YBouA"
+      "viewUrl": "https://youtu.be/cNFjw5YBouA",
+      "updatedAt": "2026-12-14T10:09:42.810Z"
     },
     {
       "id": "1wf2YoLhG6la2QdgSAKlVJ5B343476XGp",
@@ -273,7 +281,7 @@
       "blurb": "Where every cut starts: personal reflections on frame rate, color, texture, and kinetic type."
     },
     {
-      "name": "Chinese Time Luca Maxim",
+      "name": "Luca Maxim",
       "blurb": "AI-assisted historical and travel shorts edited for Luca Maxim."
     },
     {
@@ -619,7 +627,7 @@
   },
   "groupBlurbs": {
     "Creative Works": "Where every cut starts: personal reflections on frame rate, color, texture, and kinetic type.",
-    "Chinese Time Luca Maxim": "AI-assisted historical and travel shorts edited for Luca Maxim.",
+    "Luca Maxim": "AI-assisted historical and travel shorts edited for Luca Maxim.",
     "Nadir OTG": "Travel reels and rhythmic on-the-go cuts.",
     "Talking Head": "Founder and brand talking heads cut around a sharp opening hook and bold typography.",
     "Videos for Touchable AI": "From 12+ creator-style product ads for Touchable AI’s customized tarot cards.",
@@ -628,5 +636,5 @@
     "BlackHarbor Real Estate Agent": "Long-form Zoom webinars cut down into social-ready shorts and reels.",
     "AI Ad for QuickHealthDoctor (A Telemedicine Company)": "Full AI ad: image generation, AI animation, sound design, and final edit."
   },
-  "updatedAt": "2026-12-14T09:38:47.811Z"
+  "updatedAt": "2026-12-14T10:13:44.104Z"
 }
