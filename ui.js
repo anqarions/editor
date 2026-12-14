@@ -1177,12 +1177,23 @@ function renderPage(data, origin = '') {
     f: topFolder(v),
     u: v.viewUrl || (v.ytId ? `https://youtu.be/${v.ytId}` : ''),
     w: v.wide ? 1 : 0,
+    sq: v.sq ? 1 : 0,
+    aspect: v.aspect || (v.wide ? '16 / 9' : '9 / 16'),
     ar: Number((v.ar || (v.wide ? 16 / 9 : 9 / 16)).toFixed(4)),
   }));
   const libJson = JSON.stringify(lib).replace(/</g, '\\u003c');
   const featJson = JSON.stringify(featured.map((v) => v.id));
 
   const thumb = (id, w) => `/thumb/${encodeURIComponent(id)}${w ? `?w=${w}` : ''}`;
+  const directThumb = (v, fallbackW = 960) => {
+    if (v && v.ytId) {
+      if (v.ytId === 'E8V0jredeUs') return 'https://i.ytimg.com/vi/E8V0jredeUs/sddefault.jpg';
+      if (!v.wide && !v.sq) return `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/oar2.jpg`;
+      return `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/maxresdefault.jpg`;
+    }
+    return thumb(v.id, fallbackW);
+  };
+  const thumbFb = (v) => v && v.ytId ? ` data-ytfb="${escapeHtml(v.ytId)}" data-fbid="${escapeHtml(v.id)}" onerror="window._ytFb&&window._ytFb(this)"` : '';
   // Timeline clips: one per pick, a lime ruler tick marks where each chapter starts
   const clipsHtml = ordered.map((v, k) => {
     const f = topFolder(v), wide = Boolean(v.wide), first = groupMap.get(f)[0] === v;
@@ -1191,7 +1202,7 @@ function renderPage(data, origin = '') {
     const style = `--ar:${v.aspect || (wide ? '16 / 9' : '9 / 16')};--hs:${hs};--arn:${arNum}`;
     return `
             <li class="tl-clip${wide ? ' wide' : ''}" data-cat="${escapeHtml(f)}" data-n="${String(k + 1).padStart(2, '0')}"${first ? ' data-first' : ''}>
-              <button class="tl-media wk-media" type="button" style="${style}" data-open="${escapeHtml(v.id)}"${v.bw ? ' data-bw="1"' : ''} aria-label="Open ${escapeHtml(cleanName(v.name))}"><img class="wk-img" src="${thumb(v.id, wide ? 960 : 480)}" alt="" loading="lazy" /><span class="wk-play" aria-hidden="true">&#9656;</span></button>
+              <button class="tl-media wk-media" type="button" style="${style}" data-open="${escapeHtml(v.id)}"${v.bw ? ' data-bw="1"' : ''} aria-label="Open ${escapeHtml(cleanName(v.name))}"><img class="wk-img" src="${directThumb(v, wide ? 960 : 480)}"${thumbFb(v)} alt="" loading="${k < 8 ? 'eager' : 'lazy'}" decoding="async" /><span class="wk-play" aria-hidden="true">&#9656;</span></button>
               <p class="tl-meta"><span class="tl-name">${escapeHtml(cleanName(v.name))}</span><small>${escapeHtml(f)}</small></p>
             </li>`;
   }).join('');
@@ -1199,7 +1210,10 @@ function renderPage(data, origin = '') {
   // Statement: word by word, with two clip capsules set into the line
   let wi = 0;
   const word = (w) => `<span class="w" style="--i:${wi++}">${escapeHtml(w)}</span>`;
-  const capsule = (id) => `<span class="cap w" style="--i:${wi++};--img:url('${thumb(id, 480)}')" aria-hidden="true"></span>`;
+  const capsule = (id) => {
+    const cv = byId.get(id) || { id };
+    return `<span class="cap w" style="--i:${wi++};--img:url('${directThumb(cv, 480)}')" aria-hidden="true"></span>`;
+  };
   const caps = Array.isArray(picks.capsules) && picks.capsules.length >= 2 ? picks.capsules : FEAT_CAPS;
   const statementHtml = [word(dotWords[0]), capsule(caps[0]), word(dotWords[1]), word(dotWords[2]), word(dotWords[3]), capsule(caps[1]), word(dotWords[4]), word(`${dotWords[5]}.`)].join(' ');
   const journeyNavHtml = journeyActs.map(
@@ -1227,7 +1241,7 @@ function renderPage(data, origin = '') {
           const chapVids = it.chapter ? groupMap.get(it.chapter) || [] : [];
           const lead = chapVids[0];
           const preview = lead
-            ? `<button type="button" class="jr-thumb" data-open="${escapeHtml(lead.id)}" aria-label="Play ${escapeHtml(it.name)} sample cut"><img src="${thumb(lead.id, 320)}" alt="" loading="lazy" /><span class="jr-thumb-play" aria-hidden="true">&#9656;</span></button>`
+            ? `<button type="button" class="jr-thumb" data-open="${escapeHtml(lead.id)}" aria-label="Play ${escapeHtml(it.name)} sample cut"><img src="${directThumb(lead, 480)}"${thumbFb(lead)} alt="" loading="lazy" decoding="async" /><span class="jr-thumb-play" aria-hidden="true">&#9656;</span></button>`
             : `<span class="jr-badge" aria-hidden="true">${escapeHtml(String(it.name || '').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join(''))}</span>`;
           return `<div class="jr-item">
                     ${preview}
@@ -1262,7 +1276,8 @@ function renderPage(data, origin = '') {
     .map((ch, i) => {
       if (ch === ' ') return '<span class="ow-sp"> </span>';
       const fid = owFills[fillK++ % owFills.length];
-      return `<span class="ow-l" data-fill="${escapeHtml(fid)}" style="--i:${i};--r0:${[-28, 18, -12, 0, 24, -20, 14, -30][i]}deg;--img:url('/thumb/${encodeURIComponent(fid)}?w=480')">${ch}</span>`;
+      const fv = byId.get(fid) || { id: fid };
+      return `<span class="ow-l" data-fill="${escapeHtml(fid)}" style="--i:${i};--r0:${[-28, 18, -12, 0, 24, -20, 14, -30][i]}deg;--img:url('${directThumb(fv, 480)}')">${ch}</span>`;
     })
     .join('');
   const stickers = stickersList.map((st, k) => {
@@ -1275,10 +1290,12 @@ function renderPage(data, origin = '') {
   const sparkPath = 'M73 157H77A48 45 0 0 0 125 202V206A49 57 0 0 0 76 263H72A46 43 0 0 0 26 220V216A47 59 0 0 0 73 157Z';
   const panel = (slot) => {
     const v = featured[slot % featured.length];
-    return `<button class="spark-panel" type="button" data-slot="${slot}"${v?.bw ? ' data-bw="1"' : ''} style="clip-path:url(#spark-${slot})" aria-label="Play ${escapeHtml(cleanName(v?.name))}">
-          <img class="spark-img" src="/thumb/${encodeURIComponent(v.id)}?w=960" alt="" loading="lazy" />
+    const ar = v?.aspect || (v?.wide ? '16 / 9' : '9 / 16');
+    const arn = Number((v?.ar || (v?.wide ? 16 / 9 : 9 / 16)).toFixed(4));
+    return `<button class="spark-panel" type="button" data-slot="${slot}"${v?.bw ? ' data-bw="1"' : ''} style="--ar:${escapeHtml(ar)};--arn:${arn};clip-path:url(#spark-${slot})" aria-label="Play creative cut">
+          <img class="spark-img" src="${directThumb(v, 960)}"${thumbFb(v)} alt="" loading="eager" decoding="async" />
           <span class="spark-shade" aria-hidden="true"></span>
-          <span class="spark-cap"><span class="spark-play" aria-hidden="true">&#9656;</span><span class="spark-label">${escapeHtml(cleanName(v?.name))}</span></span>
+          <span class="spark-cap"><span class="spark-play" aria-hidden="true">&#9656;</span></span>
         </button>`;
   };
 
@@ -1307,6 +1324,7 @@ function renderPage(data, origin = '') {
   <link rel="icon" href="/logo.png${logoQ}" />
   <title>${escapeHtml(pageTitle)}</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/logo.png${logoQ}" />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
@@ -1341,39 +1359,47 @@ function renderPage(data, origin = '') {
     .pill-dark:hover { background: #2a2a27; }
     .pill-round { width: 44px; padding: 0; }
 
-    /* ---------- Hero: High-quality YouTube Showreel, centered Bugh B&W, zero cropping on mobile ---------- */
-    .hz { position: relative; }
-    .fx-hero { position: relative; height: 100svh; min-height: 540px; isolation: isolate; overflow: hidden; background: #0b0a09; color: #ffffff; }
+    /* ---------- Hero: MANSIB MAZUMDER knockout over crisp 1080p YouTube Showreel, spotlight lens + scroll push-through-I ---------- */
+    .hz { position: relative; height: 225svh; }
+    @media (max-width: 767px) { .hz { height: 155svh; } }
+    .fx-hero { position: sticky; top: 0; height: 100svh; min-height: 520px; isolation: isolate; overflow: hidden; background: #0b0a09; color: #ffffff; cursor: pointer; }
     .fx-stage { position: absolute; inset: 0; z-index: -3; overflow: hidden; background: #0b0a09; }
     .fx-stage.is-bw { filter: grayscale(1) contrast(1.08); }
     .fx-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transition: opacity .45s ease; }
     .fx-stage.yt-live .fx-poster { opacity: 0; }
     .fx-yt-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 177.78vh); height: max(100%, 56.25vw); pointer-events: none; }
     .fx-yt-box iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+    .fx-curtain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; display: block; }
+    .fx-flash { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: #ffffff; opacity: 0; transition: opacity .26s ease-out; }
+    .fx-flash.on { opacity: .35; transition: none; }
     @media (max-width: 767px) {
       .fx-hero { height: 100svh; min-height: 520px; }
       .fx-poster { object-fit: contain; object-position: 50% 50%; }
-      .fx-yt-box { left: 0; top: 44%; transform: translateY(-50%); width: 100%; height: auto; aspect-ratio: 16 / 9; }
+      .fx-yt-box { left: 0; top: 47%; transform: translateY(-50%); width: 100%; height: auto; aspect-ratio: 16 / 9; }
     }
     .fx-scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(0deg, rgba(11,10,9,.96) 0%, rgba(11,10,9,.28) 38%, rgba(11,10,9,.12) 64%), linear-gradient(180deg, rgba(11,10,9,.68) 0%, rgba(11,10,9,0) 24%); }
+      background: linear-gradient(0deg, rgba(11,10,9,.94) 0%, rgba(11,10,9,.18) 36%, rgba(11,10,9,0) 62%), linear-gradient(180deg, rgba(11,10,9,.64) 0%, rgba(11,10,9,0) 22%); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .fx-name-vis { position: relative; z-index: 1; text-align: center; pointer-events: none; user-select: none;
-      font-size: clamp(38px, 11.2vw, 176px); font-weight: 900; font-stretch: 76%; letter-spacing: -.04em; line-height: .86;
-      padding: clamp(82px, 12vh, 120px) 16px 0; color: rgba(242,239,233,.18); -webkit-text-stroke: 1px rgba(242,239,233,.34); }
-    .fx-inner { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: clamp(20px, 4vh, 42px); }
-    .fx-foot { margin-top: auto; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
-    .fx-foot-copy { display: grid; gap: 18px; justify-items: start; }
+    .fx-name-vis { display: none; }
+    html.no-gl .fx-name-vis { display: block; position: relative; z-index: 1; text-align: center; font-size: clamp(38px, 11vw, 176px); font-weight: 900; padding-top: 12vh; }
+    .fx-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: clamp(20px, 4vh, 42px); will-change: transform, opacity; }
+    .fx-foot { margin-top: auto; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 20px; }
+    .fx-foot-copy { display: grid; gap: 16px; justify-items: start; }
     .fx-kicker { margin-bottom: 10px; font: 500 13px/1.2 var(--mono); color: rgba(255,255,255,.78); }
-    .fx-title { max-width: 20ch; font-size: clamp(30px, 3.6vw, 56px); line-height: 1; font-weight: 700; font-stretch: 88%; letter-spacing: -.035em; }
+    .fx-title { max-width: 20ch; font-size: clamp(28px, 3.6vw, 56px); line-height: 1; font-weight: 700; font-stretch: 88%; letter-spacing: -.035em; }
     .fx-title em { font-style: normal; color: #d4f665; }
     .fx-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-    .fx-reel-ui { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .fx-shot { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
-      background: rgba(14,13,11,.68); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #c4bfb6; font: 600 12px/1 var(--mono); cursor: pointer;
-      transition: border-color .2s ease, background-color .2s ease, color .2s ease; }
-    .fx-shot:hover { border-color: rgba(255,255,255,.55); color: #ffffff; }
+    .fx-reel-ui { display: flex; align-items: center; gap: 8px; }
+    .fx-shot { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.24);
+      background: rgba(14,13,11,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #c4bfb6; font: 600 12px/1 var(--mono); cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease, color .2s ease, transform .2s ease; }
+    .fx-shot:hover { border-color: rgba(255,255,255,.65); color: #ffffff; transform: translateY(-1px); }
     .fx-shot.on { background: #d4f665; border-color: #d4f665; color: #0b0a09; }
+    @media (max-width: 640px) {
+      .fx-foot { gap: 14px; }
+      .fx-ctas .pill { min-height: 40px; padding: 0 15px; font-size: 13px; }
+      .fx-shot { min-width: 38px; height: 34px; padding: 0 10px; }
+    }
 
     /* ---------- Featured: the statement, and three clips that burst out of sparkles ---------- */
     .feat { position: relative; padding: clamp(96px, 13vw, 180px) 0 clamp(84px, 10vw, 144px);
@@ -1401,7 +1427,7 @@ function renderPage(data, origin = '') {
     .fx-portfolio-head { margin-bottom: 14px; display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); color: #8d8a83; letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
     .hero-row { display: flex; justify-content: space-between; gap: clamp(8px, 1.6vw, 20px); align-items: center; }
     .spark-panel { position: relative; flex: 1 1 0; max-width: 200px; aspect-ratio: 150 / 420; max-height: 440px; border: 0; padding: 0;
-      background: #283237; overflow: hidden; cursor: pointer; color: #ffffff; text-align: left; font: inherit; will-change: transform; }
+      background: #141210; overflow: hidden; cursor: pointer; color: #ffffff; text-align: left; font: inherit; will-change: transform; }
     .feat.sparked .spark-panel[data-slot="0"] { animation: river-bob 6.4s ease-in-out infinite alternate; }
     .feat.sparked .spark-panel[data-slot="1"] { animation: river-bob 7.2s ease-in-out -2.4s infinite alternate; }
     .feat.sparked .spark-panel[data-slot="2"] { animation: river-bob 6.8s ease-in-out -4.6s infinite alternate; }
@@ -1410,13 +1436,11 @@ function renderPage(data, origin = '') {
     .spark-panel img.spark-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; transition: transform .6s cubic-bezier(.16,1,.3,1); }
     .spark-panel[data-bw="1"] img.spark-img { filter: grayscale(1) contrast(1.06); }
     .spark-panel:hover img.spark-img { transform: scale(1.06); }
-    .spark-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000000 0%, rgba(0,0,0,.15) 45%, transparent 70%); }
-    .spark-cap { position: absolute; left: 12%; right: 12%; top: 58%; display: grid; gap: 8px; justify-items: start; }
-    .spark-play { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.7); font-size: 12px;
-      transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .2s ease; }
-    .spark-panel:hover .spark-play, .spark-panel:focus-visible .spark-play { transform: scale(1.15); background: #d4f665; color: #000000; }
-    .spark-panel:focus-visible .spark-label { text-decoration: underline; }
-    .spark-label { font-size: 13px; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .spark-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.08) 45%, transparent 70%); }
+    .spark-cap { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); display: grid; place-items: center; }
+    .spark-play { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(11,10,9,.72); border: 1px solid rgba(255,255,255,.28); font-size: 13px; color: #f2efe9;
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .2s ease, color .2s ease, border-color .2s ease; }
+    .spark-panel:hover .spark-play, .spark-panel:focus-visible .spark-play { transform: scale(1.16); background: #d4f665; border-color: #d4f665; color: #0b0a09; }
     .fx-controls { margin-top: 18px; display: flex; align-items: center; gap: 8px; }
     .fx-track { margin-left: 8px; height: 1px; flex: 1; background: rgba(255,255,255,.22); }
     .fx-track i { display: block; height: 1px; background: #d4f665; transition: width .45s cubic-bezier(.16,1,.3,1); }
@@ -1424,12 +1448,12 @@ function renderPage(data, origin = '') {
     @media (max-width: 640px) {
       .feat-grid { gap: 36px; }
       .feat-title { font-size: clamp(36px, 10vw, 56px); }
-      .hero-row { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; padding-bottom: 4px; }
+      .hero-row { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; padding: 6px 2px; justify-content: flex-start; }
       .hero-row::-webkit-scrollbar { display: none; }
-      .spark-panel { flex: 0 0 82%; max-width: none; max-height: none; aspect-ratio: 4 / 3; clip-path: none !important; border-radius: 16px; scroll-snap-align: center; background: #141210; }
-      .spark-panel img.spark-img { object-fit: contain; }
-      .spark-cap { top: auto; bottom: 14px; left: 14px; right: 14px; }
-      .spark-label { font-size: 13px; }
+      .spark-panel { flex: 0 0 auto; width: min(76vw, calc(330px * var(--arn, 0.5625))); height: auto; max-width: calc(100vw - 56px); max-height: 340px; aspect-ratio: var(--ar, 9 / 16); clip-path: none !important; border-radius: 20px; scroll-snap-align: center; background: #141210; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+      .spark-panel img.spark-img { object-fit: cover; }
+      .spark-cap { bottom: 14px; left: 14px; transform: none; }
+      .spark-play { width: 34px; height: 34px; font-size: 12px; }
     }
 
     /* ---------- Collaborations Journey: pinned horizontal scroll across 4 full-stage panels ---------- */
@@ -1647,6 +1671,8 @@ function renderPage(data, origin = '') {
       box-shadow: 0 50px 140px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.07); animation: vw-in .55s cubic-bezier(.16,1,.3,1); }
     @keyframes vw-in { from { opacity: 0; transform: translateY(28px) scale(.94); } to { opacity: 1; transform: none; } }
     .vw-frame > img, .vw-frame > video, .vw-frame > canvas, .vw-frame > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+    .vw-frame > [hidden] { display: none !important; }
+    .vw-frame > iframe.vw-yt:not([hidden]), .vw-frame > video:not([hidden]) { z-index: 2; }
     .vw-frame > img, .vw-frame > video { object-fit: contain; background: #000000; }
     .vw-frame.is-bw > img, .vw-frame.is-bw > video, .vw-frame.is-bw > iframe { filter: grayscale(1) contrast(1.06); }
     .vw-frame > canvas { visibility: hidden; }
@@ -1723,11 +1749,39 @@ ${renderNav('home', site)}
   <div class="hz" id="top">
   <section class="fx-hero" aria-label="Showreel">
     <div class="fx-stage${reel0.bw ? ' is-bw' : ''}" id="fx-stage">
-      <img class="fx-poster" id="fx-poster" src="/thumb/${encodeURIComponent(reel0.id)}?w=1280" alt="" />
+      <img class="fx-poster" id="fx-poster" src="${directThumb(reel0, 1280)}"${thumbFb(reel0)} alt="" loading="eager" decoding="async" />
       <div class="fx-yt-box" aria-hidden="true"><div id="fx-yt-player"></div></div>
     </div>
+    <svg class="fx-curtain" id="fx-curtain" aria-hidden="true">
+      <defs>
+        <pattern id="fx-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="2" fill="rgba(212,246,101,0.035)"/>
+        </pattern>
+        <radialGradient id="fx-lens-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#000"/>
+          <stop offset="68%" stop-color="#000"/>
+          <stop offset="100%" stop-color="#fff"/>
+        </radialGradient>
+        <mask id="fx-hole">
+          <rect width="100%" height="100%" fill="#fff"/>
+          <g id="fx-zoom-grp">
+            <text id="fx-t1" x="50%" y="36%" text-anchor="middle" fill="#000" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameTop)}</text>
+            <text id="fx-t2" x="50%" y="52%" text-anchor="middle" fill="#000" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameBottom)}</text>
+            <circle id="fx-lens-cut" cx="42%" cy="38%" r="120" fill="url(#fx-lens-grad)"/>
+          </g>
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill="#0b0a09" fill-opacity="0.88" mask="url(#fx-hole)"/>
+      <rect width="100%" height="100%" fill="url(#fx-scan)" mask="url(#fx-hole)"/>
+      <g id="fx-outline-grp" fill="none" stroke="rgba(242,239,233,0.34)" stroke-width="1.2">
+        <text id="fx-o1" x="50%" y="36%" text-anchor="middle" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameTop)}</text>
+        <text id="fx-o2" x="50%" y="52%" text-anchor="middle" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameBottom)}</text>
+        <circle id="fx-lens-rim" cx="42%" cy="38%" r="118" stroke="rgba(212,246,101,0.32)" stroke-width="1"/>
+      </g>
+    </svg>
+    <div class="fx-flash" id="fx-flash" aria-hidden="true"></div>
     <div class="fx-scrim" aria-hidden="true"></div>
-    <h1 class="fx-name"><span class="sr">${escapeHtml(site.brandName)}, video editor</span><div class="fx-name-vis" aria-hidden="true">${escapeHtml(site.heroNameTop)}<br />${escapeHtml(site.heroNameBottom)}</div></h1>
+    <h1 class="fx-name"><span class="sr">${escapeHtml(site.brandName)}, video editor</span><span class="fx-name-vis" aria-hidden="true">${escapeHtml(site.heroNameTop)}<br />${escapeHtml(site.heroNameBottom)}</span></h1>
     <div class="wrap fx-inner">
       <div class="fx-foot">
         <div class="fx-foot-copy">
@@ -1738,11 +1792,11 @@ ${renderNav('home', site)}
           <div class="fx-ctas">
             <a href="#creative" class="pill pill-light">${escapeHtml(site.heroPrimaryCta)} &#8599;</a>
             <a href="#work" class="pill pill-outline">${escapeHtml(site.heroSecondaryCta)}</a>
-            <button type="button" class="pill pill-outline" id="fx-watch-reel">Watch Cut &#9656;</button>
+            <button type="button" class="pill pill-outline" id="fx-watch-reel">Watch Reel &#9656;</button>
           </div>
         </div>
         <div class="fx-reel-ui" role="group" aria-label="Showreel cuts">
-          ${reelList.map((r, idx) => `<button type="button" class="fx-shot${idx === 0 ? ' on' : ''}" data-reel-idx="${idx}">${String(idx + 1).padStart(2, '0')} &middot; ${escapeHtml(cleanName(r.name))}</button>`).join('')}
+          ${reelList.map((r, idx) => `<button type="button" class="fx-shot${idx === 0 ? ' on' : ''}" data-reel-idx="${idx}" aria-label="Showreel cut ${String(idx + 1).padStart(2, '0')}">${String(idx + 1).padStart(2, '0')}</button>`).join('')}
         </div>
       </div>
     </div>
@@ -1889,22 +1943,24 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
     const LIB = ${libJson};
     const FEATURED = ${featJson};
     const byId = new Map(LIB.map((v) => [v.id, v]));
-    // One source decision per clip, reused by every player on the page
-    const srcCache = new Map();
-    function srcFor(id) {
-      if (!srcCache.has(id)) {
-        srcCache.set(id, fetch('/api/src/' + encodeURIComponent(id)).then((r) => r.json())
-          .then((j) => '/media/' + encodeURIComponent(id) + '?f=' + encodeURIComponent(j.f || 'orig'))
-          .catch(() => '/media/' + encodeURIComponent(id) + '?f=orig'));
+    function _thumbUrl(v, w) {
+      if (!v) return '';
+      if (v.ytId) {
+        if (v.ytId === 'E8V0jredeUs') return 'https://i.ytimg.com/vi/E8V0jredeUs/sddefault.jpg';
+        if (!v.w && !v.sq) return 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/oar2.jpg';
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/maxresdefault.jpg';
       }
-      return srcCache.get(id);
+      return '/thumb/' + encodeURIComponent(v.id) + (w ? '?w=' + w : '');
     }
-    function attach(v, then) {
-      const id = v.dataset.id;
-      if (!id || v.dataset.loaded) { if (then) then(); return; }
-      v.dataset.loaded = '1';
-      srcFor(id).then((u) => { if (v.dataset.loaded && v.dataset.id === id) { v.src = u; if (then) then(); } });
-    }
+    window._ytFb = function (im) {
+      const yt = im.dataset && im.dataset.ytfb, id = im.dataset && im.dataset.fbid;
+      const step = Number(im.dataset.fbstep || '0');
+      if (!yt || step >= 3) { im.onerror = null; return; }
+      im.dataset.fbstep = String(step + 1);
+      if (step === 0) im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
+      else if (step === 1) im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
+      else if (id) im.src = '/thumb/' + encodeURIComponent(id) + '?w=960';
+    };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const CORE_LIST = ${coreJson};
     const REEL = ${reelJson};
@@ -2160,11 +2216,18 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         const v = byId.get(id);
         const p = spark.panels[slot];
         const im = p.querySelector('img.spark-img');
-        if (im) im.src = '/thumb/' + encodeURIComponent(id) + '?w=960';
+        if (im) {
+          delete im.dataset.fbstep;
+          im.dataset.ytfb = v && v.ytId ? v.ytId : '';
+          im.dataset.fbid = id;
+          im.onerror = v && v.ytId ? function () { window._ytFb(this); } : null;
+          im.src = _thumbUrl(v || { id }, 960);
+        }
+        p.style.setProperty('--ar', (v && v.aspect) || '9 / 16');
+        p.style.setProperty('--arn', String((v && v.ar) || 0.5625));
         if (v && v.bw) p.setAttribute('data-bw', '1');
         else p.removeAttribute('data-bw');
-        p.querySelector('.spark-label').textContent = v ? v.n : '';
-        p.setAttribute('aria-label', 'Play ' + (v ? v.n : ''));
+        p.setAttribute('aria-label', 'Play ' + (v ? v.n : 'cut'));
         p.dataset.id = id;
       }
       spark.panels.forEach((p, slot) => { p.dataset.id = FEATURED[slot % FEATURED.length]; });
@@ -2281,7 +2344,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         drive.textContent = v.ytId ? 'YouTube \u2197' : 'Drive \u2197';
         drive.hidden = !v.u;
         frame.classList.toggle('is-bw', Boolean(v.bw));
-        const poster = '/thumb/' + encodeURIComponent(v.id) + (v.w ? '?w=1280' : '?w=960');
+        const poster = _thumbUrl(v, v.w ? 1280 : 960);
         amb.style.backgroundImage = "url('" + poster + "')";
         img.src = poster;
         ar = v.ar || (v.w ? 16 / 9 : 9 / 16);
@@ -2292,7 +2355,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
           video.pause(); video.removeAttribute('src'); video.hidden = true;
           sndBtn.hidden = true; autoBtn.hidden = true;
           ytFrame.hidden = false;
-          ytFrame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.ytId) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080';
+          ytFrame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.ytId) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
         } else {
           mode = 'video';
           ytFrame.src = 'about:blank'; ytFrame.hidden = true;
@@ -2306,6 +2369,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       function open(id) {
         const k = LIB.findIndex((v) => v.id === id);
         if (k < 0) return;
+        if (heroCtrl) heroCtrl.pause();
         if (!d.open) d.showModal();
         frame.style.animation = 'none'; void frame.offsetWidth; frame.style.animation = '';
         load(k);
@@ -2313,6 +2377,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       d.addEventListener('close', () => {
         ytFrame.src = 'about:blank';
         video.pause(); video.removeAttribute('src'); video.load();
+        if (heroCtrl) heroCtrl.resume();
       });
       d.addEventListener('click', (e) => { if (!frame.contains(e.target)) d.close(); });
       if (prevBtn) prevBtn.addEventListener('click', () => load(i - 1));
@@ -2521,40 +2586,149 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       });
     })();
 
-    // ---------- Hero Showreel: crisp 1080p YouTube embed switcher, B&W + centered Bugh, zero mobile crop ----------
-    (function heroReel() {
+    // ---------- Hero Showreel + MANSIB MAZUMDER Knockout Spotlight Runway ----------
+    const heroCtrl = (function heroReel() {
       const stage = document.getElementById('fx-stage');
+      const hero = stage && stage.closest('.fx-hero');
+      const runway = hero && hero.closest('.hz');
+      const inner = hero && hero.querySelector('.fx-inner');
       const poster = document.getElementById('fx-poster');
       const watchBtn = document.getElementById('fx-watch-reel');
       const shotBtns = [...document.querySelectorAll('[data-reel-idx]')];
-      if (!stage || !REEL.length) return;
+      const svg = document.getElementById('fx-curtain');
+      const zoomGrp = document.getElementById('fx-zoom-grp');
+      const outlineGrp = document.getElementById('fx-outline-grp');
+      const t1 = document.getElementById('fx-t1'), t2 = document.getElementById('fx-t2');
+      const o1 = document.getElementById('fx-o1'), o2 = document.getElementById('fx-o2');
+      const lensCut = document.getElementById('fx-lens-cut'), lensRim = document.getElementById('fx-lens-rim');
+      const flash = document.getElementById('fx-flash');
+      if (!stage || !hero || !REEL.length) return null;
 
-      let idx = 0, player = null, timer = 0, heroVisible = true;
-      function setShot(k) {
+      let idx = 0, player = null, timer = 0, heroVisible = true, modalPaused = false, raf = 0;
+      let W = hero.clientWidth || 1280, H = hero.clientHeight || 720;
+      let zoomAt = [W * 0.54, H * 0.34];
+      const lens = { x: W * 0.42, y: H * 0.36, tx: W * 0.42, ty: H * 0.36, r: 120, mouse: 0 };
+
+      function layoutMask() {
+        W = hero.clientWidth || window.innerWidth;
+        H = hero.clientHeight || window.innerHeight;
+        if (!svg || !t1 || !t2) return;
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        const topTxt = t1.textContent || 'MANSIB';
+        const botTxt = t2.textContent || 'MAZUMDER';
+        const longest = Math.max(topTxt.length, botTxt.length, 6);
+        const fs = Math.round(Math.max(36, Math.min(W * (W < 640 ? 0.145 : 0.135), (W * 0.9) / (longest * 0.62), H * 0.21)));
+        const narrow = W < 640;
+        const y1 = Math.round(narrow ? H * 0.27 : H * 0.34);
+        const y2 = Math.round(y1 + fs * 0.94);
+        const ls = Math.round(-fs * 0.035);
+        [t1, o1].forEach((el) => { if (!el) return; el.setAttribute('x', W / 2); el.setAttribute('y', y1); el.setAttribute('font-size', fs); el.setAttribute('letter-spacing', ls); });
+        [t2, o2].forEach((el) => { if (!el) return; el.setAttribute('x', W / 2); el.setAttribute('y', y2); el.setAttribute('font-size', fs); el.setAttribute('letter-spacing', ls); });
+        // Anchor zoom directly through the letter 'I' in MANSIB (or center of top line)
+        let ix = W * 0.56;
+        const iIdx = topTxt.toUpperCase().indexOf('I');
+        try {
+          if (iIdx >= 0 && t1.getNumberOfChars && t1.getNumberOfChars() > iIdx) {
+            const p0 = t1.getStartPositionOfChar(iIdx), p1 = t1.getEndPositionOfChar(iIdx);
+            ix = (p0.x + p1.x) / 2;
+          }
+        } catch {}
+        zoomAt = [ix, y1 - fs * 0.36];
+      }
+      layoutMask();
+      new ResizeObserver(layoutMask).observe(hero);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMask);
+
+      hero.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = hero.getBoundingClientRect();
+        lens.tx = e.clientX - r.left;
+        lens.ty = e.clientY - r.top;
+        lens.mouse = 1;
+      });
+      hero.addEventListener('pointerleave', () => { lens.mouse = 0; });
+
+      function kickFlash() {
+        if (!flash) return;
+        flash.classList.add('on');
+        requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
+      }
+
+      function setShot(k, withFlash) {
         idx = (k + REEL.length) % REEL.length;
         const r = REEL[idx];
         stage.classList.toggle('is-bw', Boolean(r.bw));
-        if (poster) poster.src = '/thumb/' + encodeURIComponent(r.id) + '?w=1280';
+        if (poster) poster.src = _thumbUrl(r, 1280);
         shotBtns.forEach((b, j) => b.classList.toggle('on', j === idx));
+        if (withFlash) kickFlash();
         if (player && typeof player.loadVideoById === 'function' && r.ytId) {
           stage.classList.remove('yt-live');
           player.loadVideoById({ videoId: r.ytId, suggestedQuality: 'hd1080' });
         }
         clearTimeout(timer);
-        if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !document.hidden) setShot(idx + 1); }, 11000);
+        if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !modalPaused && !document.hidden) setShot(idx + 1, true); }, 11000);
       }
 
-      shotBtns.forEach((b) => b.addEventListener('click', () => setShot(Number(b.dataset.reelIdx))));
-      if (watchBtn) watchBtn.addEventListener('click', () => openClip(REEL[idx].id));
+      shotBtns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); setShot(Number(b.dataset.reelIdx), true); }));
+      if (watchBtn) watchBtn.addEventListener('click', (e) => { e.stopPropagation(); openClip(REEL[idx].id); });
+      hero.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, .fx-foot')) return;
+        if (REEL.length > 1) setShot(idx + 1, true);
+      });
+
+      function frame(now) {
+        raf = 0;
+        if (!heroVisible || modalPaused) return;
+        let p = 0;
+        if (runway) {
+          const r = runway.getBoundingClientRect(), run = r.height - window.innerHeight;
+          p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+        }
+        if (inner) {
+          const o = Math.max(0, 1 - p * 3.1);
+          inner.style.opacity = o.toFixed(3);
+          inner.style.transform = p > 0 ? 'translateY(' + (-p * 84).toFixed(1) + 'px)' : '';
+          inner.style.visibility = o < 0.01 ? 'hidden' : '';
+        }
+        if (!lens.mouse) {
+          const t = now / 1000, narrow = W < 640;
+          lens.tx = W * ((narrow ? 0.5 : 0.44) + Math.sin(t * 0.34) * (narrow ? 0.25 : 0.18));
+          lens.ty = H * ((narrow ? 0.36 : 0.38) + Math.cos(t * 0.26) * (narrow ? 0.08 : 0.11));
+        }
+        const tr = Math.max(76, Math.min(165, W * 0.11)) * (lens.mouse ? 1.15 : 1) * Math.max(0, 1 - p * 4.5);
+        lens.x += (lens.tx - lens.x) * 0.12;
+        lens.y += (lens.ty - lens.y) * 0.12;
+        lens.r += (tr - lens.r) * 0.09;
+        const z = Math.pow(72, Math.pow(Math.min(1, p / 0.88), 2.3));
+        const zx = zoomAt[0], zy = zoomAt[1];
+        const xform = z > 1.001 ? 'translate(' + zx.toFixed(1) + ',' + zy.toFixed(1) + ') scale(' + z.toFixed(3) + ') translate(' + (-zx).toFixed(1) + ',' + (-zy).toFixed(1) + ')' : '';
+        if (zoomGrp) zoomGrp.setAttribute('transform', xform);
+        if (outlineGrp) {
+          outlineGrp.setAttribute('transform', xform);
+          outlineGrp.setAttribute('opacity', Math.max(0, 1 - p * 2.2).toFixed(3));
+        }
+        if (lensCut) {
+          lensCut.setAttribute('cx', lens.x.toFixed(1));
+          lensCut.setAttribute('cy', lens.y.toFixed(1));
+          lensCut.setAttribute('r', Math.max(0, lens.r).toFixed(1));
+        }
+        if (lensRim) {
+          lensRim.setAttribute('cx', lens.x.toFixed(1));
+          lensRim.setAttribute('cy', lens.y.toFixed(1));
+          lensRim.setAttribute('r', Math.max(0, lens.r - 2).toFixed(1));
+        }
+        raf = requestAnimationFrame(frame);
+      }
 
       new IntersectionObserver(([e]) => {
         heroVisible = e.isIntersecting;
-        if (!player) return;
-        try {
-          if (heroVisible) player.playVideo();
-          else player.pauseVideo();
-        } catch {}
-      }, { threshold: 0.15 }).observe(stage.closest('.fx-hero'));
+        if (heroVisible && !modalPaused) {
+          if (!raf) raf = requestAnimationFrame(frame);
+          try { if (player) player.playVideo(); } catch {}
+        } else {
+          try { if (player) player.pauseVideo(); } catch {}
+        }
+      }, { threshold: 0.05 }).observe(runway || hero);
 
       function initYt() {
         const first = REEL[0];
@@ -2565,14 +2739,14 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
           events: {
             onReady: (ev) => {
               try { ev.target.mute(); ev.target.setPlaybackQuality('hd1080'); ev.target.playVideo(); } catch {}
-              if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !document.hidden) setShot(1); }, 11000);
+              if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !modalPaused && !document.hidden) setShot(1, true); }, 11000);
             },
             onStateChange: (ev) => {
               if (ev.data === YT.PlayerState.PLAYING) {
                 stage.classList.add('yt-live');
                 try { ev.target.setPlaybackQuality('hd1080'); } catch {}
               } else if (ev.data === YT.PlayerState.ENDED && REEL.length > 1) {
-                setShot(idx + 1);
+                setShot(idx + 1, true);
               }
             },
           },
@@ -2586,6 +2760,10 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         s.async = true;
         document.head.appendChild(s);
       }
+      return {
+        pause() { modalPaused = true; clearTimeout(timer); try { if (player) player.pauseVideo(); } catch {} },
+        resume() { modalPaused = false; if (heroVisible) { if (!raf) raf = requestAnimationFrame(frame); try { if (player) player.playVideo(); } catch {} } },
+      };
     })();
 
     // Featured: the sparkles burst into panels the first time the section comes into view
@@ -3128,6 +3306,7 @@ function renderAboutPage(data, origin = '') {
   <link rel="icon" href="/logo.png${logoQ}" />
   <title>${escapeHtml(title)}</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/logo.png${logoQ}" />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />

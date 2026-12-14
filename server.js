@@ -1177,7 +1177,12 @@ function bump(id) {
 }
 
 function warmAll(ids) {
-  for (const id of ids) if (!queue.includes(id)) queue.push(id);
+  for (const id of ids) {
+    if (!id || id.startsWith('yt-')) continue;
+    const w = findWorkById(id);
+    if (w && w.ytId) continue;
+    if (!queue.includes(id)) queue.push(id);
+  }
   pump();
 }
 
@@ -1192,16 +1197,19 @@ function streamStatus() {
 // ---------------- Thumbnails (RAM only, nothing on disk) ----------------
 const thumbCache = new Map();
 const THUMB_WIDTHS = [480, 960, 1280];
-// Fast poster thumbnails from YouTube CDN first (when ytId exists), then Google CDN fallback
+// Fast poster thumbnails from YouTube CDN first (oar2 native 9:16 for vertical Shorts, maxresdefault/hq720 for wide)
 async function fetchThumb(id, w = 480) {
   const key = `${id}:${w}`;
   if (thumbCache.has(key)) return thumbCache.get(key);
   const work = findWorkById(id);
   const ytId = work && work.ytId ? work.ytId : (id.startsWith('yt-') && id.length === 14 ? id.slice(3) : '');
+  const vertical = Boolean(work && !work.wide && !work.sq);
   const tries = [];
   if (ytId) {
-    if (w >= 960) tries.push(`https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`);
+    if (vertical) tries.push(`https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/oar2.jpg`);
     tries.push(
+      `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`,
+      `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hq720.jpg`,
       `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/sddefault.jpg`,
       `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`
     );
