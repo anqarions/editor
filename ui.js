@@ -752,10 +752,10 @@ const SITE_WORKS = [
   // Creative Works
   { id: '1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj', ytId: 'MPplJHgwbBk', name: 'Bengal 12 FPS', folderPath: 'Creative Works', aspect: '4 / 3', ar: 4 / 3, wide: true },
   { id: '1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ', ytId: 'UttqiX-zsJY', name: 'Sir Roger Rahman', folderPath: 'Creative Works', aspect: '4 / 3', ar: 4 / 3, wide: true },
-  { id: '1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY', ytId: 'KkdJlqMPhlY', bw: true, name: 'Bugh Balobasha', folderPath: 'Creative Works', aspect: '4 / 5', ar: 4 / 5, wide: false },
+  { id: '1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY', ytId: 'KkdJlqMPhlY', bw: true, name: 'Bugh Balobasha', folderPath: 'Creative Works', aspect: '9 / 16', ar: 9 / 16, wide: false },
   { id: 'yt-rd29p9d-GlE', ytId: 'rd29p9d-GlE', name: 'Fly to Live', folderPath: 'Creative Works', aspect: '9 / 16', ar: 9 / 16, wide: false, extUrl: 'https://www.facebook.com/share/r/1A4oSQsq5b/' },
   { id: '1IXvkD2OQkrxCgX2q-u2fH4Ryqv7PpOs1', ytId: 'tl1pqoMIxEU', name: 'Bugh Remastered', folderPath: 'Creative Works', aspect: '16 / 9', ar: 16 / 9, wide: true },
-  { id: '1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U', ytId: 'giJ4CmGsMjc', name: 'Shomudro Coded', folderPath: 'Creative Works', aspect: '1 / 1', ar: 1, wide: false, sq: true },
+  { id: '1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U', ytId: 'giJ4CmGsMjc', name: 'Shomudro Coded', folderPath: 'Creative Works', aspect: '9 / 16', ar: 9 / 16, wide: false },
   // Chinese Time Luca Maxim
   { id: '1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP', ytId: '2rcMS19X-zA', name: 'Guangdong Tour', folderPath: 'Chinese Time Luca Maxim', aspect: '4 / 3', ar: 4 / 3, wide: true },
   { id: '196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG', ytId: 'E8V0jredeUs', name: 'The Year Is 2004', folderPath: 'Chinese Time Luca Maxim', aspect: '4 / 3', ar: 480 / 357, wide: true },
@@ -812,6 +812,17 @@ const SHOWCASE_META = {
     focus: [0.5, 0.5],
     viewUrl: 'https://youtu.be/cf9VxETqjyk',
   },
+  '1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY': {
+    id: '1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY',
+    ytId: 'j50IopC6Gac',
+    name: 'Bugh B&W',
+    aspect: '9 / 16',
+    ar: 9 / 16,
+    wide: false,
+    bw: true,
+    focus: [0.5, 0.5],
+    viewUrl: 'https://youtu.be/j50IopC6Gac',
+  },
   'yt-j50IopC6Gac': {
     id: 'yt-j50IopC6Gac',
     ytId: 'j50IopC6Gac',
@@ -836,7 +847,7 @@ const PICKS = {
   reel: [
     '1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj', // Bengal
     '1y9l1kJqQ4ZeCnCx8Fdda-6tTYa0OmP85', // Sir Roger Rahman 2 (homepage showcase only)
-    'yt-j50IopC6Gac',                    // Bugh B&W
+    '1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY', // Bugh B&W
   ],
 };
 // Marquee: skills (with app logos) & craft disciplines carrying Creative Works into client work
@@ -1202,7 +1213,7 @@ function renderPage(data, origin = '') {
     const style = `--ar:${v.aspect || (wide ? '16 / 9' : '9 / 16')};--hs:${hs};--arn:${arNum}`;
     return `
             <li class="tl-clip${wide ? ' wide' : ''}" data-cat="${escapeHtml(f)}" data-n="${String(k + 1).padStart(2, '0')}"${first ? ' data-first' : ''}>
-              <button class="tl-media wk-media" type="button" style="${style}" data-open="${escapeHtml(v.id)}"${v.bw ? ' data-bw="1"' : ''} aria-label="Open ${escapeHtml(cleanName(v.name))}"><img class="wk-img" src="${directThumb(v, wide ? 960 : 480)}"${thumbFb(v)} alt="" loading="${k < 8 ? 'eager' : 'lazy'}" decoding="async" /><span class="wk-play" aria-hidden="true">&#9656;</span></button>
+              <button class="tl-media wk-media" type="button" style="${style}" data-open="${escapeHtml(v.id)}"${v.bw ? ' data-bw="1"' : ''} aria-label="Open ${escapeHtml(cleanName(v.name))}"><img class="wk-img" src="${directThumb(v, wide ? 960 : 480)}"${thumbFb(v)} alt="" loading="lazy" decoding="async" /><span class="wk-play" aria-hidden="true">&#9656;</span></button>
               <p class="tl-meta"><span class="tl-name">${escapeHtml(cleanName(v.name))}</span><small>${escapeHtml(f)}</small></p>
             </li>`;
   }).join('');
@@ -1359,29 +1370,25 @@ function renderPage(data, origin = '') {
     .pill-dark:hover { background: #2a2a27; }
     .pill-round { width: 44px; padding: 0; }
 
-    /* ---------- Hero: MANSIB MAZUMDER knockout over crisp 1080p YouTube Showreel, spotlight lens + scroll push-through-I ---------- */
-    .hz { position: relative; height: 225svh; }
-    @media (max-width: 767px) { .hz { height: 155svh; } }
+    /* ---------- Hero: MANSIB MAZUMDER cut out of the live ASCII reel; GPU 60fps shader + scroll push-through-the-I ---------- */
+    .hz { position: relative; height: 240svh; }
+    @media (max-width: 767px) { .hz { height: 170svh; } }
     .fx-hero { position: sticky; top: 0; height: 100svh; min-height: 520px; isolation: isolate; overflow: hidden; background: #0b0a09; color: #ffffff; cursor: pointer; }
-    .fx-stage { position: absolute; inset: 0; z-index: -3; overflow: hidden; background: #0b0a09; }
-    .fx-stage.is-bw { filter: grayscale(1) contrast(1.08); }
-    .fx-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transition: opacity .45s ease; }
-    .fx-stage.yt-live .fx-poster { opacity: 0; }
-    .fx-yt-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 177.78vh); height: max(100%, 56.25vw); pointer-events: none; }
-    .fx-yt-box iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
-    .fx-curtain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; display: block; }
-    .fx-flash { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: #ffffff; opacity: 0; transition: opacity .26s ease-out; }
-    .fx-flash.on { opacity: .35; transition: none; }
+    .fx-bg { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+    .fx-bg.is-bw { filter: grayscale(1) contrast(1.06); }
+    .fx-bg.on { z-index: -3; }
+    .fx-ascii { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .65s ease; }
+    .fx-ascii.on { opacity: 1; }
+    .fx-ascii[hidden] { display: none; }
     @media (max-width: 767px) {
-      .fx-hero { height: 100svh; min-height: 520px; }
-      .fx-poster { object-fit: contain; object-position: 50% 50%; }
-      .fx-yt-box { left: 0; top: 47%; transform: translateY(-50%); width: 100%; height: auto; aspect-ratio: 16 / 9; }
+      .fx-bg { object-fit: contain; object-position: 50% 50%; }
     }
     .fx-scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(0deg, rgba(11,10,9,.94) 0%, rgba(11,10,9,.18) 36%, rgba(11,10,9,0) 62%), linear-gradient(180deg, rgba(11,10,9,.64) 0%, rgba(11,10,9,0) 22%); }
+      background: linear-gradient(0deg, rgba(11,10,9,.94) 0%, rgba(11,10,9,.16) 36%, rgba(11,10,9,0) 62%), linear-gradient(180deg, rgba(11,10,9,.6) 0%, rgba(11,10,9,0) 20%); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .fx-name-vis { display: none; }
-    html.no-gl .fx-name-vis { display: block; position: relative; z-index: 1; text-align: center; font-size: clamp(38px, 11vw, 176px); font-weight: 900; padding-top: 12vh; }
+    .fx-name-vis { display: none; position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%); text-align: center; pointer-events: none;
+      font-size: clamp(38px, 12.5vw, 190px); font-weight: 900; font-stretch: 76%; letter-spacing: -.04em; line-height: .88; padding: 0 12px; }
+    html.no-gl .fx-name-vis { display: block; }
     .fx-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: clamp(20px, 4vh, 42px); will-change: transform, opacity; }
     .fx-foot { margin-top: auto; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 20px; }
     .fx-foot-copy { display: grid; gap: 16px; justify-items: start; }
@@ -1607,7 +1614,7 @@ function renderPage(data, origin = '') {
       padding: 0 calc(50vw - var(--h) * .28) 66px; will-change: transform; transform-origin: 50% 100%; }
     .tl-track::after { content: ""; position: absolute; left: 0; right: 0; bottom: 24px; height: 1px; background: rgba(255,255,255,.2); }
     @media (max-width: 767px) {
-      .tl { --h: min(50svh, 390px); }
+      .tl { --h: min(44svh, 330px); }
       .tl-head { margin-bottom: 42px; flex-wrap: wrap; }
       .tl-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 0 20px 64px; }
       .tl-track::-webkit-scrollbar { display: none; }
@@ -1621,14 +1628,14 @@ function renderPage(data, origin = '') {
     .tl-clip[data-first]::before { border-left: 2px solid #d4f665; color: #d4f665; }
     .tl-media { position: relative; display: block; height: calc(var(--h) * var(--hs, 1)); aspect-ratio: var(--ar, 9 / 16); padding: 0; border: 0; border-radius: 14px; overflow: hidden;
       background: #141210; cursor: pointer; transform: translateZ(0); }
-    .tl-media img.wk-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .5s cubic-bezier(.16,1,.3,1); }
+    .tl-media img.wk-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; transition: transform .5s cubic-bezier(.16,1,.3,1); }
     .tl-media[data-bw="1"] img.wk-img { filter: grayscale(1) contrast(1.06); }
-    .tl-media:hover img.wk-img { transform: scale(1.03); }
+    .tl-media:hover img.wk-img { transform: scale(1.04); }
     .wk-play { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
       background: rgba(11,10,9,.72); color: #f2efe9; font-size: 12px; border: 1px solid rgba(255,255,255,.2); transition: background-color .2s ease, color .2s ease, transform .25s ease; }
     .tl-media:hover .wk-play { background: #d4f665; color: #0b0a09; border-color: #d4f665; transform: scale(1.08); }
     @media (max-width: 767px) {
-      .tl-media { width: min(calc(var(--h) * var(--hs, 1) * var(--arn, 0.5625)), calc(100vw - 40px)); height: auto; max-width: calc(100vw - 40px); }
+      .tl-media { height: calc(var(--h) * var(--hs, 1)); width: auto; max-width: calc(100vw - 44px); }
     }
     .tl-meta { position: absolute; left: 0; right: 0; top: calc(100% + 12px); display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 14px; white-space: nowrap; }
     .tl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
@@ -1748,38 +1755,9 @@ ${NAV_CSS}
 ${renderNav('home', site)}
   <div class="hz" id="top">
   <section class="fx-hero" aria-label="Showreel">
-    <div class="fx-stage${reel0.bw ? ' is-bw' : ''}" id="fx-stage">
-      <img class="fx-poster" id="fx-poster" src="${directThumb(reel0, 1280)}"${thumbFb(reel0)} alt="" loading="eager" decoding="async" />
-      <div class="fx-yt-box" aria-hidden="true"><div id="fx-yt-player"></div></div>
-    </div>
-    <svg class="fx-curtain" id="fx-curtain" aria-hidden="true">
-      <defs>
-        <pattern id="fx-scan" width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="4" height="2" fill="rgba(212,246,101,0.035)"/>
-        </pattern>
-        <radialGradient id="fx-lens-grad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#000"/>
-          <stop offset="68%" stop-color="#000"/>
-          <stop offset="100%" stop-color="#fff"/>
-        </radialGradient>
-        <mask id="fx-hole">
-          <rect width="100%" height="100%" fill="#fff"/>
-          <g id="fx-zoom-grp">
-            <text id="fx-t1" x="50%" y="36%" text-anchor="middle" fill="#000" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameTop)}</text>
-            <text id="fx-t2" x="50%" y="52%" text-anchor="middle" fill="#000" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameBottom)}</text>
-            <circle id="fx-lens-cut" cx="42%" cy="38%" r="120" fill="url(#fx-lens-grad)"/>
-          </g>
-        </mask>
-      </defs>
-      <rect width="100%" height="100%" fill="#0b0a09" fill-opacity="0.88" mask="url(#fx-hole)"/>
-      <rect width="100%" height="100%" fill="url(#fx-scan)" mask="url(#fx-hole)"/>
-      <g id="fx-outline-grp" fill="none" stroke="rgba(242,239,233,0.34)" stroke-width="1.2">
-        <text id="fx-o1" x="50%" y="36%" text-anchor="middle" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameTop)}</text>
-        <text id="fx-o2" x="50%" y="52%" text-anchor="middle" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-weight="900" letter-spacing="-2">${escapeHtml(site.heroNameBottom)}</text>
-        <circle id="fx-lens-rim" cx="42%" cy="38%" r="118" stroke="rgba(212,246,101,0.32)" stroke-width="1"/>
-      </g>
-    </svg>
-    <div class="fx-flash" id="fx-flash" aria-hidden="true"></div>
+    <video class="fx-bg on${reel0.bw ? ' is-bw' : ''}" data-id="${escapeHtml(reel0.id)}" poster="${directThumb(reel0, 1280)}" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <video class="fx-bg" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <canvas class="fx-ascii" aria-hidden="true"></canvas>
     <div class="fx-scrim" aria-hidden="true"></div>
     <h1 class="fx-name"><span class="sr">${escapeHtml(site.brandName)}, video editor</span><span class="fx-name-vis" aria-hidden="true">${escapeHtml(site.heroNameTop)}<br />${escapeHtml(site.heroNameBottom)}</span></h1>
     <div class="wrap fx-inner">
@@ -1792,7 +1770,6 @@ ${renderNav('home', site)}
           <div class="fx-ctas">
             <a href="#creative" class="pill pill-light">${escapeHtml(site.heroPrimaryCta)} &#8599;</a>
             <a href="#work" class="pill pill-outline">${escapeHtml(site.heroSecondaryCta)}</a>
-            <button type="button" class="pill pill-outline" id="fx-watch-reel">Watch Reel &#9656;</button>
           </div>
         </div>
         <div class="fx-reel-ui" role="group" aria-label="Showreel cuts">
@@ -1913,7 +1890,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         <button type="button" class="vw-btn vw-next" aria-label="Next clip">&rarr;</button>
         <button type="button" class="vw-btn vw-snd" aria-pressed="true" hidden>Sound on</button>
         <button type="button" class="vw-btn vw-auto" aria-pressed="true" hidden>Autoplay on</button>
-        <a class="vw-btn vw-drive" href="#" target="_blank" rel="noopener">YouTube &#8599;</a>
+        <a class="vw-btn vw-drive" href="#" target="_blank" rel="noopener">Open &#8599;</a>
       </div>
     </div>
   </dialog>
@@ -1943,6 +1920,26 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
     const LIB = ${libJson};
     const FEATURED = ${featJson};
     const byId = new Map(LIB.map((v) => [v.id, v]));
+    const srcCache = new Map();
+    function srcFor(id) {
+      if (!srcCache.has(id)) {
+        srcCache.set(id, fetch('/api/src/' + encodeURIComponent(id)).then((r) => r.ok ? r.json() : { f: 'none' })
+          .then((j) => (!j || !j.f || j.f === 'none') ? '' : '/media/' + encodeURIComponent(id) + '?f=' + encodeURIComponent(j.f))
+          .catch(() => ''));
+      }
+      return srcCache.get(id);
+    }
+    function attach(v, then) {
+      const id = v.dataset.id;
+      if (!id || v.dataset.loaded) { if (then) then(); return; }
+      v.dataset.loaded = '1';
+      srcFor(id).then((u) => {
+        if (!v.dataset.loaded || v.dataset.id !== id) return;
+        v.src = u || ('/media/' + encodeURIComponent(id) + '?f=orig');
+        if (then) then();
+      });
+    }
+    const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     function _thumbUrl(v, w) {
       if (!v) return '';
       if (v.ytId) {
@@ -1988,7 +1985,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         'uniform float cell;uniform float glyphs;uniform vec3 lens;uniform float wipe;uniform float invert;uniform float flash;uniform float glitch;uniform float time;uniform float dpr;',
         'uniform sampler2D mask;uniform float useMask;uniform vec3 zm;uniform float bw;',
         'varying vec2 uv;',
-        'vec2 cover(vec2 q){float s=max(res.x/size.x,res.y/size.y);vec2 off=(res-size*s)*focus;return clamp((q-off)/s/size,0.,1.);}',
+        'vec2 cover(vec2 q){float sCov=max(res.x/size.x,res.y/size.y);float sCon=min(res.x/size.x,res.y/size.y);float mb=res.x<res.y?smoothstep(1.3,5.5,zm.z):0.;float s=mix(sCov,sCon,mb);vec2 off=(res-size*s)*focus;return clamp((q-off)/s/size,0.,1.);}',
         'float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}',
         'void main(){',
         ' vec2 px=uv*res;',
@@ -2068,7 +2065,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       gl.uniform2f(U.focus, focus[0], focus[1]);
       gl.uniform3f(U.bg, bgc[0], bgc[1], bgc[2]);
       let dpr = 1, cellPx = 8, g = 0, srcEl = null, sw = 0, sh = 0, kickAt = -1e9, dead = false;
-      const st = { lens: [0, 0, 0], wipe: 0, invert: 0, zoom: [0, 0, 1] };
+      const st = { lens: [0, 0, 0], wipe: 0, invert: 0, zoom: [0, 0, 1], bw: opt.bw ? 1 : 0, focus: [...focus] };
       // glyph atlas: the ramp drawn once, white on black, one square per character
       function atlas(size) {
         const c = document.createElement('canvas');
@@ -2124,7 +2121,8 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         gl.uniform1f(U.time, (now / 1000) % 1000);
         gl.uniform1f(U.useMask, hasMask ? 1 : 0);
         gl.uniform3f(U.zm, st.zoom[0], st.zoom[1], st.zoom[2]);
-        gl.uniform1f(U.bw, opt.bw ? 1 : 0);
+        gl.uniform2f(U.focus, st.focus[0], st.focus[1]);
+        gl.uniform1f(U.bw, st.bw ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         if (!canvas.classList.contains('on')) canvas.classList.add('on');
         return true;
@@ -2307,7 +2305,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       return { draw };
     }
 
-    // ---------- Viewer: crisp YouTube embed (with Drive video fallback), exact aspect ratio, zero cropping ----------
+    // ---------- Viewer: fast frameless HTML5 stream first (no YT channel chrome), seamless youtube-nocookie fallback ----------
     const viewer = (function () {
       const d = document.querySelector('.vw');
       if (!d || !LIB.length) return null;
@@ -2316,7 +2314,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       const sndBtn = d.querySelector('.vw-snd'), autoBtn = d.querySelector('.vw-auto'), drive = d.querySelector('.vw-drive');
       const prevBtn = d.querySelector('.vw-prev'), nextBtn = d.querySelector('.vw-next');
       if (canvas) canvas.remove();
-      let i = 0, ar = 9 / 16, mode = 'yt';
+      let i = 0, ar = 9 / 16, mode = 'video', reqSeq = 0;
 
       function fit() {
         const pad = window.innerWidth < 640 ? 20 : 64;
@@ -2327,21 +2325,34 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       }
       window.addEventListener('resize', () => { if (d.open) fit(); });
 
+      function showYt(v) {
+        if (!v || !v.ytId) return false;
+        mode = 'yt';
+        video.pause(); video.removeAttribute('src'); video.hidden = true;
+        sndBtn.hidden = true; autoBtn.hidden = true;
+        ytFrame.hidden = false;
+        ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.ytId) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3';
+        return true;
+      }
+
       video.addEventListener('loadedmetadata', () => {
         if (mode === 'video' && video.videoWidth && video.videoHeight) { ar = video.videoWidth / video.videoHeight; fit(); }
       });
       video.addEventListener('error', () => {
         if (mode !== 'video' || !video.getAttribute('src')) return;
+        const v = LIB[i];
+        if (showYt(v)) return;
         note.hidden = false;
-        note.innerHTML = 'This clip will not play here. <a href="' + esc(LIB[i].u || '#') + '" target="_blank" rel="noopener">Open video</a>';
+        note.innerHTML = 'This clip will not play here. <a href="' + esc(v.u || '#') + '" target="_blank" rel="noopener">Open clip</a>';
       });
 
       function load(k) {
+        const mySeq = ++reqSeq;
         i = (k + LIB.length) % LIB.length;
         const v = LIB[i];
         d.setAttribute('aria-label', v.n);
         drive.href = v.u || '#';
-        drive.textContent = v.ytId ? 'YouTube \u2197' : 'Drive \u2197';
+        drive.textContent = 'Open \u2197';
         drive.hidden = !v.u;
         frame.classList.toggle('is-bw', Boolean(v.bw));
         const poster = _thumbUrl(v, v.w ? 1280 : 960);
@@ -2350,20 +2361,20 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         ar = v.ar || (v.w ? 16 / 9 : 9 / 16);
         fit();
         note.hidden = true;
-        if (v.ytId) {
-          mode = 'yt';
-          video.pause(); video.removeAttribute('src'); video.hidden = true;
-          sndBtn.hidden = true; autoBtn.hidden = true;
-          ytFrame.hidden = false;
-          ytFrame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.ytId) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-        } else {
+        if (!v.id.startsWith('yt-')) {
           mode = 'video';
           ytFrame.src = 'about:blank'; ytFrame.hidden = true;
           sndBtn.hidden = true; autoBtn.hidden = true;
           video.hidden = false;
           video.controls = true;
-          video.src = '/media/' + encodeURIComponent(v.id);
-          video.play().catch(() => {});
+          srcFor(v.id).then((u) => {
+            if (!d.open || mySeq !== reqSeq) return;
+            if (!u && showYt(v)) return;
+            video.src = u || ('/media/' + encodeURIComponent(v.id));
+            video.play().catch(() => {});
+          });
+        } else {
+          showYt(v);
         }
       }
       function open(id) {
@@ -2375,6 +2386,7 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         load(k);
       }
       d.addEventListener('close', () => {
+        reqSeq++;
         ytFrame.src = 'about:blank';
         video.pause(); video.removeAttribute('src'); video.load();
         if (heroCtrl) heroCtrl.resume();
@@ -2473,11 +2485,17 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
         texs.push(t);
       }
 
-      const posters = CORE_LIST.map((c) => {
-        const im = new Image();
-        im.src = '/thumb/' + encodeURIComponent(c.id) + '?w=1280';
-        return im;
-      });
+      const posters = [null, null, null, null];
+      let postersLoaded = false;
+      function ensurePosters() {
+        if (postersLoaded) return;
+        postersLoaded = true;
+        CORE_LIST.slice(0, 4).forEach((c, k) => {
+          const im = new Image();
+          im.src = '/thumb/' + encodeURIComponent(c.id) + '?w=1280';
+          posters[k] = im;
+        });
+      }
       const lastSrc = [null, null, null, null], sizes = [[16, 9], [4, 3], [4, 5], [16, 9]];
       const bwVec = [0, 1, 2, 3].map((k) => (CORE_LIST[k % CORE_LIST.length]?.bw ? 1 : 0));
 
@@ -2559,8 +2577,8 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
 
       new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
-        if (visible && !raf) raf = requestAnimationFrame(frame);
-      }, { threshold: 0.1 }).observe(stage);
+        if (visible) { ensurePosters(); if (!raf) raf = requestAnimationFrame(frame); }
+      }, { rootMargin: '500px 0px', threshold: 0.01 }).observe(stage);
 
       function hitClip(x, y) {
         let best = mouse.id, bestF = 0;
@@ -2586,183 +2604,167 @@ ${renderFooter({ ...data, videos, totalFolders: allFoldersCount, origin })}
       });
     })();
 
-    // ---------- Hero Showreel + MANSIB MAZUMDER Knockout Spotlight Runway ----------
+    // ---------- Hero reel: 60fps GPU WebGL ASCII + MANSIB MAZUMDER cutout + push-through-the-I + centered B&W Bugh ----------
     const heroCtrl = (function heroReel() {
-      const stage = document.getElementById('fx-stage');
-      const hero = stage && stage.closest('.fx-hero');
-      const runway = hero && hero.closest('.hz');
-      const inner = hero && hero.querySelector('.fx-inner');
-      const poster = document.getElementById('fx-poster');
-      const watchBtn = document.getElementById('fx-watch-reel');
+      const hero = document.querySelector('.fx-hero');
+      const canvas = hero && hero.querySelector('.fx-ascii');
+      const vids = hero ? [...hero.querySelectorAll('.fx-bg')] : [];
       const shotBtns = [...document.querySelectorAll('[data-reel-idx]')];
-      const svg = document.getElementById('fx-curtain');
-      const zoomGrp = document.getElementById('fx-zoom-grp');
-      const outlineGrp = document.getElementById('fx-outline-grp');
-      const t1 = document.getElementById('fx-t1'), t2 = document.getElementById('fx-t2');
-      const o1 = document.getElementById('fx-o1'), o2 = document.getElementById('fx-o2');
-      const lensCut = document.getElementById('fx-lens-cut'), lensRim = document.getElementById('fx-lens-rim');
-      const flash = document.getElementById('fx-flash');
-      if (!stage || !hero || !REEL.length) return null;
-
-      let idx = 0, player = null, timer = 0, heroVisible = true, modalPaused = false, raf = 0;
-      let W = hero.clientWidth || 1280, H = hero.clientHeight || 720;
-      let zoomAt = [W * 0.54, H * 0.34];
-      const lens = { x: W * 0.42, y: H * 0.36, tx: W * 0.42, ty: H * 0.36, r: 120, mouse: 0 };
-
-      function layoutMask() {
-        W = hero.clientWidth || window.innerWidth;
-        H = hero.clientHeight || window.innerHeight;
-        if (!svg || !t1 || !t2) return;
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        const topTxt = t1.textContent || 'MANSIB';
-        const botTxt = t2.textContent || 'MAZUMDER';
-        const longest = Math.max(topTxt.length, botTxt.length, 6);
-        const fs = Math.round(Math.max(36, Math.min(W * (W < 640 ? 0.145 : 0.135), (W * 0.9) / (longest * 0.62), H * 0.21)));
-        const narrow = W < 640;
-        const y1 = Math.round(narrow ? H * 0.27 : H * 0.34);
-        const y2 = Math.round(y1 + fs * 0.94);
-        const ls = Math.round(-fs * 0.035);
-        [t1, o1].forEach((el) => { if (!el) return; el.setAttribute('x', W / 2); el.setAttribute('y', y1); el.setAttribute('font-size', fs); el.setAttribute('letter-spacing', ls); });
-        [t2, o2].forEach((el) => { if (!el) return; el.setAttribute('x', W / 2); el.setAttribute('y', y2); el.setAttribute('font-size', fs); el.setAttribute('letter-spacing', ls); });
-        // Anchor zoom directly through the letter 'I' in MANSIB (or center of top line)
-        let ix = W * 0.56;
-        const iIdx = topTxt.toUpperCase().indexOf('I');
-        try {
-          if (iIdx >= 0 && t1.getNumberOfChars && t1.getNumberOfChars() > iIdx) {
-            const p0 = t1.getStartPositionOfChar(iIdx), p1 = t1.getEndPositionOfChar(iIdx);
-            ix = (p0.x + p1.x) / 2;
-          }
-        } catch {}
-        zoomAt = [ix, y1 - fs * 0.36];
+      if (!canvas || vids.length < 2 || !REEL.length) return null;
+      const runway = hero.closest('.hz'), inner = hero.querySelector('.fx-inner');
+      let maskDirty = true, zoomAt = [0, 0];
+      const gfx = Ascii(canvas, {
+        focus: [0.5, 0.5], bg: [0.07, 0.05, 0.04], maxDpr: 1.25, bw: Boolean(REEL[0].bw),
+        cell: (w) => Math.max(7, Math.min(12, w / 150)),
+        onLost: () => { canvas.hidden = true; document.documentElement.classList.add('no-gl'); },
+        onResize: () => { maskDirty = true; },
+      });
+      if (!gfx) { canvas.hidden = true; document.documentElement.classList.add('no-gl'); }
+      const maskC = document.createElement('canvas');
+      function drawMask() {
+        maskDirty = false;
+        const W = canvas.width, H = canvas.height;
+        if (!W || !H || !gfx) return;
+        maskC.width = W; maskC.height = H;
+        const x = maskC.getContext('2d');
+        x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+        const narrow = W / H < 0.85;
+        const lines = ['MANSIB', 'MAZUMDER'];
+        const fam = '"Archivo", "Arial Black", system-ui, sans-serif';
+        x.font = '900 100px ' + fam;
+        const widest = Math.max.apply(null, lines.map((l) => x.measureText(l).width));
+        const CAP = 0.72;
+        let F = 100 * W * (narrow ? 0.88 : 0.84) / widest;
+        F = Math.min(F, H * (narrow ? 0.165 : 0.25) / CAP);
+        x.font = '900 ' + F.toFixed(1) + 'px ' + fam;
+        x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+        const lh = F * 0.9, cy = H * (narrow ? 0.37 : 0.42), top = cy - (lines.length - 1) * lh / 2;
+        const base = (k) => top + k * lh + F * CAP / 2;
+        x.fillStyle = 'rgb(255,0,0)';
+        lines.forEach((l, k) => x.fillText(l, W / 2, base(k)));
+        x.globalCompositeOperation = 'lighter';
+        x.strokeStyle = 'rgb(0,255,0)'; x.lineWidth = Math.max(1.5, W / 800);
+        lines.forEach((l, k) => x.strokeText(l, W / 2, base(k)));
+        x.globalCompositeOperation = 'source-over';
+        const li = 0, line = lines[li], at = line.indexOf('I');
+        const left = W / 2 - x.measureText(line).width / 2;
+        zoomAt = [left + x.measureText(line.slice(0, at)).width + x.measureText('I').width / 2, base(li) - F * CAP / 2];
+        gfx.setMask(maskC);
       }
-      layoutMask();
-      new ResizeObserver(layoutMask).observe(hero);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMask);
-
+      if (document.fonts && document.fonts.load) document.fonts.load('900 100px "Archivo"').then(() => { maskDirty = true; }, () => {});
+      const SHOT = 8000, LEAD = 2600;
+      let idx = 0, active = vids[0], spare = vids[1], shotAt = 0, pending = false, visible = true, started = false, modalPaused = false, raf = 0, lastT = -1;
+      const posters = REEL.map((r) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.src = '/thumb/' + encodeURIComponent(r.id) + '?w=1280';
+        return im;
+      });
+      const lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, mouse: false };
       hero.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
         const r = hero.getBoundingClientRect();
-        lens.tx = e.clientX - r.left;
-        lens.ty = e.clientY - r.top;
-        lens.mouse = 1;
+        lens.tx = e.clientX - r.left; lens.ty = e.clientY - r.top; lens.mouse = true;
       });
-      hero.addEventListener('pointerleave', () => { lens.mouse = 0; });
+      hero.addEventListener('pointerleave', () => { lens.mouse = false; });
 
-      function kickFlash() {
-        if (!flash) return;
-        flash.classList.add('on');
-        requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
+      function syncShotUi(k) {
+        const r = REEL[k];
+        if (gfx) gfx.st.bw = r && r.bw ? 1 : 0;
+        active.classList.toggle('is-bw', Boolean(r && r.bw));
+        shotBtns.forEach((b, j) => b.classList.toggle('on', j === k));
       }
-
-      function setShot(k, withFlash) {
-        idx = (k + REEL.length) % REEL.length;
-        const r = REEL[idx];
-        stage.classList.toggle('is-bw', Boolean(r.bw));
-        if (poster) poster.src = _thumbUrl(r, 1280);
-        shotBtns.forEach((b, j) => b.classList.toggle('on', j === idx));
-        if (withFlash) kickFlash();
-        if (player && typeof player.loadVideoById === 'function' && r.ytId) {
-          stage.classList.remove('yt-live');
-          player.loadVideoById({ videoId: r.ytId, suggestedQuality: 'hd1080' });
-        }
-        clearTimeout(timer);
-        if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !modalPaused && !document.hidden) setShot(idx + 1, true); }, 11000);
+      function prime(targetIdx) {
+        if (REEL.length < 2) return;
+        const n = typeof targetIdx === 'number' ? targetIdx : (idx + 1) % REEL.length;
+        if (spare.dataset.id === REEL[n].id) return;
+        spare.dataset.id = REEL[n].id;
+        delete spare.dataset.loaded;
+        spare.removeAttribute('src');
+        spare.load();
+        attach(spare, () => play(spare));
       }
-
-      shotBtns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); setShot(Number(b.dataset.reelIdx), true); }));
-      if (watchBtn) watchBtn.addEventListener('click', (e) => { e.stopPropagation(); openClip(REEL[idx].id); });
+      function cut(targetIdx) {
+        if (REEL.length < 2) return;
+        const nextIdx = typeof targetIdx === 'number' ? (targetIdx + REEL.length) % REEL.length : (idx + 1) % REEL.length;
+        if (nextIdx === idx) return;
+        prime(nextIdx);
+        if (typeof targetIdx !== 'number' && spare.readyState < 3) { pending = true; return; }
+        pending = false;
+        const old = active;
+        active = spare; spare = old;
+        active.classList.add('on'); old.classList.remove('on');
+        old.pause();
+        idx = nextIdx;
+        shotAt = performance.now(); lastT = -1;
+        syncShotUi(idx);
+        if (gfx) gfx.kick();
+        if (active.readyState < 3) attach(active, () => play(active));
+        else play(active);
+      }
+      shotBtns.forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        started = true;
+        cut(Number(b.dataset.reelIdx));
+      }));
       hero.addEventListener('click', (e) => {
         if (e.target.closest('a, button, .fx-foot')) return;
-        if (REEL.length > 1) setShot(idx + 1, true);
+        started = true;
+        cut();
       });
 
       function frame(now) {
         raf = 0;
-        if (!heroVisible || modalPaused) return;
+        if (!visible || modalPaused) return;
+        const ready = active.readyState >= 3 && active.videoWidth > 0 && active.currentTime > 0.15 && !active.paused;
         let p = 0;
         if (runway) {
           const r = runway.getBoundingClientRect(), run = r.height - window.innerHeight;
           p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
         }
         if (inner) {
-          const o = Math.max(0, 1 - p * 3.1);
+          const o = Math.max(0, 1 - p * 3.2);
           inner.style.opacity = o.toFixed(3);
-          inner.style.transform = p > 0 ? 'translateY(' + (-p * 84).toFixed(1) + 'px)' : '';
+          inner.style.transform = p > 0 ? 'translateY(' + (-p * 90).toFixed(1) + 'px)' : '';
           inner.style.visibility = o < 0.01 ? 'hidden' : '';
         }
-        if (!lens.mouse) {
-          const t = now / 1000, narrow = W < 640;
-          lens.tx = W * ((narrow ? 0.5 : 0.44) + Math.sin(t * 0.34) * (narrow ? 0.25 : 0.18));
-          lens.ty = H * ((narrow ? 0.36 : 0.38) + Math.cos(t * 0.26) * (narrow ? 0.08 : 0.11));
+        if (gfx) {
+          if (maskDirty) drawMask();
+          gfx.st.zoom = [zoomAt[0], zoomAt[1], Math.pow(90, Math.pow(Math.min(1, p / 0.92), 2.4))];
+          const W = canvas.clientWidth, H = canvas.clientHeight;
+          if (!lens.mouse) {
+            const t = now / 1000, narrow = W < 640;
+            lens.tx = W * ((narrow ? 0.5 : 0.42) + Math.sin(t * 0.31) * (narrow ? 0.28 : 0.17));
+            lens.ty = narrow ? 150 + Math.cos(t * 0.23) * 22 : H * (0.34 + Math.cos(t * 0.23) * 0.1);
+          }
+          const tr = Math.max(80, Math.min(170, W * 0.1)) * (lens.mouse ? 1.15 : 1) * Math.max(0, 1 - p * 5);
+          if (!lens.r) { lens.x = lens.tx; lens.y = lens.ty; }
+          lens.x += (lens.tx - lens.x) * 0.12;
+          lens.y += (lens.ty - lens.y) * 0.12;
+          lens.r += (tr - lens.r) * 0.08;
+          gfx.st.lens = [lens.x, lens.y, lens.r];
+          const curPoster = posters[idx] && posters[idx].complete && posters[idx].naturalWidth ? posters[idx] : posters[0];
+          const fresh = ready && active.currentTime !== lastT;
+          gfx.draw(ready ? active : curPoster, now, fresh);
+          if (ready) lastT = active.currentTime;
         }
-        const tr = Math.max(76, Math.min(165, W * 0.11)) * (lens.mouse ? 1.15 : 1) * Math.max(0, 1 - p * 4.5);
-        lens.x += (lens.tx - lens.x) * 0.12;
-        lens.y += (lens.ty - lens.y) * 0.12;
-        lens.r += (tr - lens.r) * 0.09;
-        const z = Math.pow(72, Math.pow(Math.min(1, p / 0.88), 2.3));
-        const zx = zoomAt[0], zy = zoomAt[1];
-        const xform = z > 1.001 ? 'translate(' + zx.toFixed(1) + ',' + zy.toFixed(1) + ') scale(' + z.toFixed(3) + ') translate(' + (-zx).toFixed(1) + ',' + (-zy).toFixed(1) + ')' : '';
-        if (zoomGrp) zoomGrp.setAttribute('transform', xform);
-        if (outlineGrp) {
-          outlineGrp.setAttribute('transform', xform);
-          outlineGrp.setAttribute('opacity', Math.max(0, 1 - p * 2.2).toFixed(3));
-        }
-        if (lensCut) {
-          lensCut.setAttribute('cx', lens.x.toFixed(1));
-          lensCut.setAttribute('cy', lens.y.toFixed(1));
-          lensCut.setAttribute('r', Math.max(0, lens.r).toFixed(1));
-        }
-        if (lensRim) {
-          lensRim.setAttribute('cx', lens.x.toFixed(1));
-          lensRim.setAttribute('cy', lens.y.toFixed(1));
-          lensRim.setAttribute('r', Math.max(0, lens.r - 2).toFixed(1));
+        if (ready) {
+          if (!shotAt) shotAt = now;
+          if (started && now - shotAt > SHOT - LEAD) prime();
+          if (started && (pending || now - shotAt > SHOT)) cut();
         }
         raf = requestAnimationFrame(frame);
       }
-
+      function go() { if (started && visible && !modalPaused) attach(active, () => play(active)); }
       new IntersectionObserver(([e]) => {
-        heroVisible = e.isIntersecting;
-        if (heroVisible && !modalPaused) {
-          if (!raf) raf = requestAnimationFrame(frame);
-          try { if (player) player.playVideo(); } catch {}
-        } else {
-          try { if (player) player.pauseVideo(); } catch {}
-        }
-      }, { threshold: 0.05 }).observe(runway || hero);
-
-      function initYt() {
-        const first = REEL[0];
-        if (!first || !first.ytId || !window.YT || !window.YT.Player) return;
-        player = new YT.Player('fx-yt-player', {
-          videoId: first.ytId,
-          playerVars: { autoplay: 1, mute: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: first.ytId, iv_load_policy: 3, disablekb: 1, origin: location.origin },
-          events: {
-            onReady: (ev) => {
-              try { ev.target.mute(); ev.target.setPlaybackQuality('hd1080'); ev.target.playVideo(); } catch {}
-              if (REEL.length > 1) timer = setTimeout(() => { if (heroVisible && !modalPaused && !document.hidden) setShot(1, true); }, 11000);
-            },
-            onStateChange: (ev) => {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                stage.classList.add('yt-live');
-                try { ev.target.setPlaybackQuality('hd1080'); } catch {}
-              } else if (ev.data === YT.PlayerState.ENDED && REEL.length > 1) {
-                setShot(idx + 1, true);
-              }
-            },
-          },
-        });
-      }
-      if (window.YT && window.YT.Player) initYt();
-      else {
-        window.onYouTubeIframeAPIReady = initYt;
-        const s = document.createElement('script');
-        s.src = 'https://www.youtube.com/iframe_api';
-        s.async = true;
-        document.head.appendChild(s);
-      }
+        visible = e.isIntersecting;
+        if (visible && !modalPaused) { go(); if (!raf) raf = requestAnimationFrame(frame); }
+        else { active.pause(); spare.pause(); }
+      }).observe(runway || hero);
+      setTimeout(() => { started = true; go(); }, 250);
       return {
-        pause() { modalPaused = true; clearTimeout(timer); try { if (player) player.pauseVideo(); } catch {} },
-        resume() { modalPaused = false; if (heroVisible) { if (!raf) raf = requestAnimationFrame(frame); try { if (player) player.playVideo(); } catch {} } },
+        pause() { modalPaused = true; active.pause(); spare.pause(); },
+        resume() { modalPaused = false; if (visible) { go(); if (!raf) raf = requestAnimationFrame(frame); } },
       };
     })();
 

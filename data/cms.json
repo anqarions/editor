@@ -28,8 +28,8 @@
       "bw": true,
       "name": "Bugh Balobasha",
       "folderPath": "Creative Works",
-      "aspect": "4 / 5",
-      "ar": 0.8,
+      "aspect": "9 / 16",
+      "ar": 0.5625,
       "wide": false,
       "embedUrl": "https://www.youtube.com/embed/KkdJlqMPhlY",
       "viewUrl": "https://drive.google.com/file/d/1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY/view"
@@ -62,10 +62,9 @@
       "ytId": "giJ4CmGsMjc",
       "name": "Shomudro Coded",
       "folderPath": "Creative Works",
-      "aspect": "1 / 1",
-      "ar": 1,
+      "aspect": "9 / 16",
+      "ar": 0.5625,
       "wide": false,
-      "sq": true,
       "embedUrl": "https://www.youtube.com/embed/giJ4CmGsMjc",
       "viewUrl": "https://drive.google.com/file/d/1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U/view"
     },
@@ -311,7 +310,7 @@
     "reel": [
       "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj",
       "1y9l1kJqQ4ZeCnCx8Fdda-6tTYa0OmP85",
-      "yt-j50IopC6Gac"
+      "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY"
     ],
     "capsules": [
       "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY",
@@ -629,5 +628,5 @@
     "BlackHarbor Real Estate Agent": "Long-form Zoom webinars cut down into social-ready shorts and reels.",
     "AI Ad for QuickHealthDoctor (A Telemedicine Company)": "Full AI ad: image generation, AI animation, sound design, and final edit."
   },
-  "updatedAt": "2026-12-14T08:45:03.191Z"
+  "updatedAt": "2026-12-14T09:38:47.811Z"
 }
