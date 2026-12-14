@@ -2,228 +2,269 @@
   "works": [
     {
       "id": "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj",
+      "ytId": "MPplJHgwbBk",
       "name": "Bengal 12 FPS",
       "folderPath": "Creative Works",
-      "aspect": "16 / 10",
-      "ar": 1.5384615384615385,
+      "aspect": "4 / 3",
+      "ar": 1.3333333333333333,
       "wide": true,
-      "embedUrl": "https://drive.google.com/file/d/1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj/preview",
+      "embedUrl": "https://www.youtube.com/embed/MPplJHgwbBk",
       "viewUrl": "https://drive.google.com/file/d/1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj/view"
     },
     {
       "id": "1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ",
+      "ytId": "UttqiX-zsJY",
       "name": "Sir Roger Rahman",
       "folderPath": "Creative Works",
       "aspect": "4 / 3",
       "ar": 1.3333333333333333,
       "wide": true,
-      "embedUrl": "https://drive.google.com/file/d/1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ/preview",
+      "embedUrl": "https://www.youtube.com/embed/UttqiX-zsJY",
       "viewUrl": "https://drive.google.com/file/d/1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ/view"
     },
     {
       "id": "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY",
+      "ytId": "KkdJlqMPhlY",
+      "bw": true,
       "name": "Bugh Balobasha",
       "folderPath": "Creative Works",
       "aspect": "4 / 5",
       "ar": 0.8,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY/preview",
+      "embedUrl": "https://www.youtube.com/embed/KkdJlqMPhlY",
       "viewUrl": "https://drive.google.com/file/d/1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY/view"
     },
     {
-      "id": "1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3",
-      "name": "Monorid RGY White Text",
+      "id": "yt-rd29p9d-GlE",
+      "ytId": "rd29p9d-GlE",
+      "name": "Fly to Live",
+      "folderPath": "Creative Works",
+      "aspect": "9 / 16",
+      "ar": 0.5625,
+      "wide": false,
+      "extUrl": "https://www.facebook.com/share/r/1A4oSQsq5b/",
+      "embedUrl": "https://www.youtube.com/embed/rd29p9d-GlE",
+      "viewUrl": "https://youtu.be/rd29p9d-GlE"
+    },
+    {
+      "id": "1IXvkD2OQkrxCgX2q-u2fH4Ryqv7PpOs1",
+      "ytId": "tl1pqoMIxEU",
+      "name": "Bugh Remastered",
+      "folderPath": "Creative Works",
+      "aspect": "16 / 9",
+      "ar": 1.7777777777777777,
+      "wide": true,
+      "embedUrl": "https://www.youtube.com/embed/tl1pqoMIxEU",
+      "viewUrl": "https://drive.google.com/file/d/1IXvkD2OQkrxCgX2q-u2fH4Ryqv7PpOs1/view"
+    },
+    {
+      "id": "1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U",
+      "ytId": "giJ4CmGsMjc",
+      "name": "Shomudro Coded",
       "folderPath": "Creative Works",
       "aspect": "1 / 1",
       "ar": 1,
       "wide": false,
       "sq": true,
-      "embedUrl": "https://drive.google.com/file/d/1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3/preview",
-      "viewUrl": "https://drive.google.com/file/d/1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3/view"
-    },
-    {
-      "id": "1sAESTPal3a8NavKYG2Xtdw6zaRXAmK_x",
-      "name": "Armenian",
-      "folderPath": "Luca Maxim",
-      "aspect": "4 / 3",
-      "ar": 1.3333333333333333,
-      "wide": true,
-      "sq": false,
-      "embedUrl": "https://drive.google.com/file/d/1sAESTPal3a8NavKYG2Xtdw6zaRXAmK_x/preview",
-      "viewUrl": "https://drive.google.com/file/d/1sAESTPal3a8NavKYG2Xtdw6zaRXAmK_x/view",
-      "createdAt": "2026-12-13T07:52:31.410Z",
-      "updatedAt": "2026-12-13T08:00:43.281Z"
+      "embedUrl": "https://www.youtube.com/embed/giJ4CmGsMjc",
+      "viewUrl": "https://drive.google.com/file/d/1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U/view"
     },
     {
       "id": "1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP",
+      "ytId": "2rcMS19X-zA",
       "name": "Guangdong Tour",
-      "folderPath": "Luca Maxim",
+      "folderPath": "Chinese Time Luca Maxim",
       "aspect": "4 / 3",
       "ar": 1.3333333333333333,
       "wide": true,
-      "embedUrl": "https://drive.google.com/file/d/1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP/preview",
-      "viewUrl": "https://drive.google.com/file/d/1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP/view",
-      "updatedAt": "2026-12-13T08:00:43.281Z"
+      "embedUrl": "https://www.youtube.com/embed/2rcMS19X-zA",
+      "viewUrl": "https://drive.google.com/file/d/1oXMcQeOnEExu7Q6sXImAzW0kKwyjttSP/view"
     },
     {
       "id": "196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG",
+      "ytId": "E8V0jredeUs",
       "name": "The Year Is 2004",
-      "folderPath": "Luca Maxim",
+      "folderPath": "Chinese Time Luca Maxim",
       "aspect": "4 / 3",
       "ar": 1.3445378151260505,
       "wide": true,
-      "embedUrl": "https://drive.google.com/file/d/196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG/preview",
-      "viewUrl": "https://drive.google.com/file/d/196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG/view",
-      "updatedAt": "2026-12-13T08:00:43.281Z"
+      "embedUrl": "https://www.youtube.com/embed/E8V0jredeUs",
+      "viewUrl": "https://drive.google.com/file/d/196SHQ_RlV-f29xZxIzo9_QxpHkKn1bjG/view"
+    },
+    {
+      "id": "yt-uP1VIT2YIDA",
+      "ytId": "uP1VIT2YIDA",
+      "name": "Whiteboy Skyrim",
+      "folderPath": "Chinese Time Luca Maxim",
+      "aspect": "9 / 16",
+      "ar": 0.5625,
+      "wide": false,
+      "embedUrl": "https://www.youtube.com/embed/uP1VIT2YIDA",
+      "viewUrl": "https://youtu.be/uP1VIT2YIDA"
+    },
+    {
+      "id": "yt-cNFjw5YBouA",
+      "ytId": "cNFjw5YBouA",
+      "name": "Baku Athletics",
+      "folderPath": "Chinese Time Luca Maxim",
+      "aspect": "4 / 3",
+      "ar": 1.3333333333333333,
+      "wide": true,
+      "embedUrl": "https://www.youtube.com/embed/cNFjw5YBouA",
+      "viewUrl": "https://youtu.be/cNFjw5YBouA"
     },
     {
       "id": "1wf2YoLhG6la2QdgSAKlVJ5B343476XGp",
+      "ytId": "XUAMufwAGjc",
       "name": "Nadir OTG",
       "folderPath": "Nadir OTG",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1wf2YoLhG6la2QdgSAKlVJ5B343476XGp/preview",
+      "embedUrl": "https://www.youtube.com/embed/XUAMufwAGjc",
       "viewUrl": "https://drive.google.com/file/d/1wf2YoLhG6la2QdgSAKlVJ5B343476XGp/view"
     },
     {
       "id": "1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR",
+      "ytId": "wJwd4RR-qZs",
       "name": "Nadir Cinematic 1st",
       "folderPath": "Nadir OTG",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR/preview",
+      "embedUrl": "https://www.youtube.com/embed/wJwd4RR-qZs",
       "viewUrl": "https://drive.google.com/file/d/1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR/view"
     },
     {
-      "id": "1wnEiz_IX9uq9jP137f4waV9YTyl1J4lr",
-      "name": "Nadir Cinematic 2nd",
-      "folderPath": "Nadir OTG",
-      "aspect": "9 / 16",
-      "ar": 0.5625,
-      "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1wnEiz_IX9uq9jP137f4waV9YTyl1J4lr/preview",
-      "viewUrl": "https://drive.google.com/file/d/1wnEiz_IX9uq9jP137f4waV9YTyl1J4lr/view"
-    },
-    {
       "id": "1gwgLMRdlg2imMxY5yhKvekNuH_V1458r",
+      "ytId": "nKzC-u8Dg28",
       "name": "3 Secrets Big Brands Never Share",
       "folderPath": "Talking Head",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1gwgLMRdlg2imMxY5yhKvekNuH_V1458r/preview",
+      "embedUrl": "https://www.youtube.com/embed/nKzC-u8Dg28",
       "viewUrl": "https://drive.google.com/file/d/1gwgLMRdlg2imMxY5yhKvekNuH_V1458r/view"
     },
     {
       "id": "1A_vjtWT8cUEozSxpaeX8E3waUmwP7xmw",
+      "ytId": "UkEXsYm1urQ",
       "name": "Will Your Startup Survive (Algrowvert)",
       "folderPath": "Talking Head",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1A_vjtWT8cUEozSxpaeX8E3waUmwP7xmw/preview",
+      "embedUrl": "https://www.youtube.com/embed/UkEXsYm1urQ",
       "viewUrl": "https://drive.google.com/file/d/1A_vjtWT8cUEozSxpaeX8E3waUmwP7xmw/view"
     },
     {
       "id": "1tMJ2Uy40ikYi5asEPcQAK6PYjXrFUyCT",
+      "ytId": "P5cYmulxqk8",
       "name": "Why Apple Feels Different (Algrowvert)",
       "folderPath": "Talking Head",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1tMJ2Uy40ikYi5asEPcQAK6PYjXrFUyCT/preview",
+      "embedUrl": "https://www.youtube.com/embed/P5cYmulxqk8",
       "viewUrl": "https://drive.google.com/file/d/1tMJ2Uy40ikYi5asEPcQAK6PYjXrFUyCT/view"
     },
     {
       "id": "1eWI7Mfxd17LWA9pV3O-OGgHqI99Y2_we",
+      "ytId": "1Hba7YXi2_s",
       "name": "Touchable AI Final",
       "folderPath": "Videos for Touchable AI",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1eWI7Mfxd17LWA9pV3O-OGgHqI99Y2_we/preview",
+      "embedUrl": "https://www.youtube.com/embed/1Hba7YXi2_s",
       "viewUrl": "https://drive.google.com/file/d/1eWI7Mfxd17LWA9pV3O-OGgHqI99Y2_we/view"
     },
     {
       "id": "1MitEQLi62ZBiF99d3woo6xmW1-zktf-P",
+      "ytId": "ffi2NuEe8ks",
       "name": "Touchable AI 6th",
       "folderPath": "Videos for Touchable AI",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1MitEQLi62ZBiF99d3woo6xmW1-zktf-P/preview",
+      "embedUrl": "https://www.youtube.com/embed/ffi2NuEe8ks",
       "viewUrl": "https://drive.google.com/file/d/1MitEQLi62ZBiF99d3woo6xmW1-zktf-P/view"
     },
     {
       "id": "12b9trZg5Ps8hVglZpAn9pHnluvG6UBUf",
-      "name": "Meet the Maker — KWERK Furniture",
+      "ytId": "--_LSoDU2Ro",
+      "name": "Meet the Maker - KWERK Furniture",
       "folderPath": "Somerset/Kwerk Furniture",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/12b9trZg5Ps8hVglZpAn9pHnluvG6UBUf/preview",
+      "embedUrl": "https://www.youtube.com/embed/--_LSoDU2Ro",
       "viewUrl": "https://drive.google.com/file/d/12b9trZg5Ps8hVglZpAn9pHnluvG6UBUf/view"
     },
     {
       "id": "1At6BzN8qxq4k8sPig8fRr_rj2bBhgCMM",
+      "ytId": "xEmef5yt2sE",
       "name": "Hudson Kwerk 2",
       "folderPath": "Somerset/Kwerk Furniture",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1At6BzN8qxq4k8sPig8fRr_rj2bBhgCMM/preview",
+      "embedUrl": "https://www.youtube.com/embed/xEmef5yt2sE",
       "viewUrl": "https://drive.google.com/file/d/1At6BzN8qxq4k8sPig8fRr_rj2bBhgCMM/view"
     },
     {
       "id": "1_HAnXpox1bUCQlkmKmaY3Dzj8WXDYgix",
+      "ytId": "CarfxtAnLRY",
       "name": "The Edit African Mask",
       "folderPath": "The Edit || Interior Designer",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1_HAnXpox1bUCQlkmKmaY3Dzj8WXDYgix/preview",
+      "embedUrl": "https://www.youtube.com/embed/CarfxtAnLRY",
       "viewUrl": "https://drive.google.com/file/d/1_HAnXpox1bUCQlkmKmaY3Dzj8WXDYgix/view"
     },
     {
       "id": "1cbBb0jbkfYeKYfv4eMn_58-CL2VtwYpe",
+      "ytId": "J09gdnIn7sg",
       "name": "The Edit 1st Short Final",
       "folderPath": "The Edit || Interior Designer",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1cbBb0jbkfYeKYfv4eMn_58-CL2VtwYpe/preview",
+      "embedUrl": "https://www.youtube.com/embed/J09gdnIn7sg",
       "viewUrl": "https://drive.google.com/file/d/1cbBb0jbkfYeKYfv4eMn_58-CL2VtwYpe/view"
     },
     {
-      "id": "1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo",
-      "name": "Web 2 Script 6 Final",
-      "folderPath": "BlackHarbor Real Estate Agent",
-      "aspect": "9 / 16",
-      "ar": 0.5625,
-      "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo/preview",
-      "viewUrl": "https://drive.google.com/file/d/1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo/view"
-    },
-    {
       "id": "1PLx5wiWxIXn-jblwweAHuTwrWyX2DlpI",
+      "ytId": "PXsGwZ4yl-s",
       "name": "Web 1 Script 6",
       "folderPath": "BlackHarbor Real Estate Agent",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/1PLx5wiWxIXn-jblwweAHuTwrWyX2DlpI/preview",
+      "embedUrl": "https://www.youtube.com/embed/PXsGwZ4yl-s",
       "viewUrl": "https://drive.google.com/file/d/1PLx5wiWxIXn-jblwweAHuTwrWyX2DlpI/view"
     },
     {
+      "id": "1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo",
+      "ytId": "v2PcbWpHSIo",
+      "name": "Web 2 Script 6 Final",
+      "folderPath": "BlackHarbor Real Estate Agent",
+      "aspect": "9 / 16",
+      "ar": 0.5625,
+      "wide": false,
+      "embedUrl": "https://www.youtube.com/embed/v2PcbWpHSIo",
+      "viewUrl": "https://drive.google.com/file/d/1ULR1sdLti8DcbcOKrnMjpzUwjYvnG0Lo/view"
+    },
+    {
       "id": "12mzF7IjXyf8TnfjLSC61k7fYLFIq96rI",
+      "ytId": "WDf2Y4pduKs",
       "name": "QuickDoctor 2nd",
       "folderPath": "AI Ad for QuickHealthDoctor (A Telemedicine Company)",
       "aspect": "9 / 16",
       "ar": 0.5625,
       "wide": false,
-      "embedUrl": "https://drive.google.com/file/d/12mzF7IjXyf8TnfjLSC61k7fYLFIq96rI/preview",
+      "embedUrl": "https://www.youtube.com/embed/WDf2Y4pduKs",
       "viewUrl": "https://drive.google.com/file/d/12mzF7IjXyf8TnfjLSC61k7fYLFIq96rI/view"
     }
   ],
@@ -233,7 +274,7 @@
       "blurb": "Where every cut starts: personal reflections on frame rate, color, texture, and kinetic type."
     },
     {
-      "name": "Luca Maxim",
+      "name": "Chinese Time Luca Maxim",
       "blurb": "AI-assisted historical and travel shorts edited for Luca Maxim."
     },
     {
@@ -269,20 +310,20 @@
     "heroBg": "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj",
     "reel": [
       "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj",
-      "1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ",
-      "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY"
+      "1y9l1kJqQ4ZeCnCx8Fdda-6tTYa0OmP85",
+      "yt-j50IopC6Gac"
     ],
     "capsules": [
       "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY",
       "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj"
     ],
     "owFills": [
+      "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY",
+      "1IXvkD2OQkrxCgX2q-u2fH4Ryqv7PpOs1",
       "1gNSuFgOMcYsMFYpt_wVrPAmu97QpAytj",
       "1KS1y58XZ8jU7D1podRyaUuhzmkQtZNRJ",
-      "1EUlx6VXESQ6S7K0GTPtvaC7i5JXBy4JY",
-      "1AFptQanASaGJ67zxlMgWBWbWJ0cc27q3",
-      "1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR",
-      "1MitEQLi62ZBiF99d3woo6xmW1-zktf-P"
+      "1qcqwhBuiHEVm9ZqtICMT7ddbnJN9uG5U",
+      "1ArkGFKROUf6uXTXPQmxC0nmLxMklfHoR"
     ]
   },
   "site": {
@@ -579,7 +620,7 @@
   },
   "groupBlurbs": {
     "Creative Works": "Where every cut starts: personal reflections on frame rate, color, texture, and kinetic type.",
-    "Luca Maxim": "AI-assisted historical and travel shorts edited for Luca Maxim.",
+    "Chinese Time Luca Maxim": "AI-assisted historical and travel shorts edited for Luca Maxim.",
     "Nadir OTG": "Travel reels and rhythmic on-the-go cuts.",
     "Talking Head": "Founder and brand talking heads cut around a sharp opening hook and bold typography.",
     "Videos for Touchable AI": "From 12+ creator-style product ads for Touchable AI’s customized tarot cards.",
@@ -588,5 +629,5 @@
     "BlackHarbor Real Estate Agent": "Long-form Zoom webinars cut down into social-ready shorts and reels.",
     "AI Ad for QuickHealthDoctor (A Telemedicine Company)": "Full AI ad: image generation, AI animation, sound design, and final edit."
   },
-  "updatedAt": "2026-12-13T08:02:24.929Z"
+  "updatedAt": "2026-12-14T08:45:03.191Z"
 }

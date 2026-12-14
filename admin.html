@@ -215,11 +215,12 @@
     <section class="tab" id="tab-works">
       <div class="card">
         <div class="card-head">
-          <div><h2 id="work-form-title">Add New Cut</h2><p>Paste a Drive ID or full Google Drive share link. Drag table rows using the ⋮⋮ handle to reorder smoothly.</p></div>
+          <div><h2 id="work-form-title">Add New Cut</h2><p>Paste a YouTube link/ID (preferred for quality) and/or a Google Drive ID. Drag table rows using the ⋮⋮ handle to reorder smoothly.</p></div>
           <button type="button" class="btn btn-sec btn-sm" id="btn-open-lib">Import from Drive Library</button>
         </div>
         <div class="grid2">
-          <div class="field"><label for="w-id">Drive ID or Link</label><input id="w-id" type="text" placeholder="1gNSuFgOMcYsMFYpt_... or https://drive.google.com/file/d/..." /></div>
+          <div class="field"><label for="w-yt">YouTube URL or ID</label><input id="w-yt" type="text" placeholder="https://youtu.be/... or https://youtube.com/shorts/..." /></div>
+          <div class="field"><label for="w-id">Drive ID or Link (optional if YouTube set)</label><input id="w-id" type="text" placeholder="1gNSuFgOMcYsMFYpt_... or leave blank for YouTube" /></div>
           <div class="field"><label for="w-name">Title</label><input id="w-name" type="text" placeholder="e.g. Bengal 12 FPS" /></div>
           <div class="field">
             <label for="w-folder">Category / Folder</label>
@@ -236,10 +237,11 @@
               <option value="1 / 1">1 / 1 (Square)</option>
             </select>
           </div>
-          <div class="field"><label for="w-embed">Embed URL (optional)</label><input id="w-embed" type="url" placeholder="Auto-generated from Drive ID if blank" /></div>
-          <div class="field"><label for="w-view">View URL (optional)</label><input id="w-view" type="url" placeholder="Auto-generated from Drive ID if blank" /></div>
+          <div class="field"><label for="w-embed">Embed URL (optional)</label><input id="w-embed" type="url" placeholder="Auto-generated from YouTube/Drive if blank" /></div>
+          <div class="field"><label for="w-view">View URL (optional)</label><input id="w-view" type="url" placeholder="Auto-generated from YouTube/Drive if blank" /></div>
         </div>
         <div class="checks">
+          <label class="chk"><input type="checkbox" id="w-bw" /> Render Black &amp; White</label>
           <label class="chk"><input type="checkbox" id="w-wide" /> Wide layout</label>
           <label class="chk"><input type="checkbox" id="w-sq" /> Square tile</label>
           <label class="chk" id="w-top-wrap"><input type="checkbox" id="w-top" /> Add to top of list</label>
@@ -713,11 +715,13 @@
     $('w-top-wrap').style.display = '';
     $('w-id').disabled = false;
     $('w-id').value = '';
+    $('w-yt').value = '';
     $('w-name').value = '';
     $('w-folder').value = '';
     $('w-aspect').value = '9 / 16';
     $('w-embed').value = '';
     $('w-view').value = '';
+    $('w-bw').checked = false;
     $('w-wide').checked = false;
     $('w-sq').checked = false;
     $('w-top').checked = false;
@@ -918,11 +922,13 @@
     $('w-top-wrap').style.display = 'none';
     $('w-id').disabled = true;
     $('w-id').value = w.id;
+    $('w-yt').value = w.ytId || '';
     $('w-name').value = w.name;
     $('w-folder').value = w.folderPath || '';
     $('w-aspect').value = w.aspect || (w.wide ? '16 / 9' : w.sq ? '1 / 1' : '9 / 16');
     $('w-embed').value = w.embedUrl || '';
     $('w-view').value = w.viewUrl || '';
+    $('w-bw').checked = !!w.bw;
     $('w-wide').checked = !!w.wide;
     $('w-sq').checked = !!w.sq;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -932,9 +938,11 @@
     try {
       const payload = {
         id: $('w-id').value.trim(),
+        ytId: $('w-yt').value.trim(),
         name: $('w-name').value.trim(),
         folderPath: $('w-folder').value.trim(),
         aspect: $('w-aspect').value,
+        bw: $('w-bw').checked,
         wide: $('w-wide').checked,
         sq: $('w-sq').checked,
         embedUrl: $('w-embed').value.trim(),

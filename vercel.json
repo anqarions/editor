@@ -1,5 +1,14 @@
 {
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{admin.html,Logo.png,data/**}"
+    }
+  },
   "rewrites": [
+    { "source": "/admin", "destination": "/api/index?__route=/admin" },
+    { "source": "/admin/(.*)", "destination": "/api/index?__route=/admin/$1" },
+    { "source": "/login", "destination": "/api/index?__route=/login" },
     { "source": "/(.*)", "destination": "/api/index" }
   ]
 }

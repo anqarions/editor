@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { Readable } = require('stream');
-const { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SITE_WORK_MAP, DEFAULT_CMS } = require('./ui');
+const { renderPage, renderAboutPage, renderEmbedPlayer, escapeHtml, homeVideos, topFolder, cleanName, GROUP_BLURBS, META_DESC, QN_SECTIONS, PICKS, SHOWCASE_META, SITE_WORK_MAP, DEFAULT_CMS } = require('./ui');
 const auth = require('./lib/auth');
 const cms = require('./lib/cms');
 // Everything the home page plays: curated works plus hero picks
@@ -18,6 +18,7 @@ const pageVideoIds = (d) => {
   const picks = c.picks || PICKS;
   return [...new Set([
     ...homeVideos({ ...d, cms: c }).map((v) => v.id),
+    ...Object.keys(SHOWCASE_META || {}),
     picks.heroBg,
     ...(picks.reel || []),
     ...(picks.capsules || []),
@@ -29,6 +30,7 @@ function findWorkById(id) {
   const hit = (c.works || []).find((w) => w.id === id);
   if (hit) return hit;
   if (SITE_WORK_MAP.has(id)) return SITE_WORK_MAP.get(id);
+  if (SHOWCASE_META && SHOWCASE_META[id]) return { id, ...SHOWCASE_META[id] };
   const picks = c.picks || PICKS;
   const inPicks = picks.heroBg === id || (picks.reel || []).includes(id) || (picks.capsules || []).includes(id) || (picks.owFills || []).includes(id);
   if (inPicks) return { id, name: id };
@@ -109,7 +111,22 @@ function createApp() {
     Object.assign(res, proto);
     const method = req.method === 'HEAD' ? 'GET' : req.method;
     let pathname;
-    try { pathname = decodeURI(req.url.split('?')[0]); } catch { return res.status(400).send('Bad request'); }
+    try {
+      const parsedUrl = new URL(req.url || '/', 'http://localhost');
+      pathname = decodeURI(parsedUrl.pathname);
+      if (pathname === '/api/index' || pathname === '/api/index.js') {
+        const routed = parsedUrl.searchParams.get('__route')
+          || req.headers['x-vercel-original-url']
+          || req.headers['x-forwarded-uri']
+          || req.headers['x-matched-path'];
+        if (routed && !String(routed).startsWith('/api/index')) {
+          pathname = decodeURI(String(routed).split('?')[0]);
+        } else {
+          pathname = '/';
+        }
+      }
+      if (!pathname.startsWith('/')) pathname = '/' + pathname;
+    } catch { return res.status(400).send('Bad request'); }
     for (const r of routes) {
       if (r.method !== method) continue;
       const m = pathname.match(r.re);
@@ -171,8 +188,8 @@ function setAdminSecurityHeaders(res, nonce) {
     'Referrer-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy': nonce
-      ? `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com https://drive.google.com; frame-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
-      : "default-src 'self'; frame-ancestors 'none'; base-uri 'self'",
+      ? `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://lh3.googleusercontent.com https://drive.google.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+      : "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   });
 }
 
@@ -218,13 +235,20 @@ function clearSessionCookie(req, res) {
   res.setHeader('Set-Cookie', `session=; ${cookieAttrs(req, 0)}`);
 }
 
+function redirectTo(res, location) {
+  res.status(302);
+  res.setHeader('Location', location);
+  res.end();
+}
+
+app.get('/login', (req, res) => redirectTo(res, '/admin/login'));
+
 // Admin dashboard shell
 app.get('/admin', (req, res) => {
   const session = adminSession(req);
   if (!session) {
     setAdminSecurityHeaders(res);
-    res.status(302).setHeader('Location', '/admin/login').end();
-    return;
+    return redirectTo(res, '/admin/login');
   }
   const nonce = crypto.randomBytes(16).toString('base64');
   setAdminSecurityHeaders(res, nonce);
@@ -235,13 +259,15 @@ app.get('/admin', (req, res) => {
 app.get('/admin/login', (req, res) => {
   setAdminSecurityHeaders(res);
   if (adminSession(req)) {
-    res.status(302).setHeader('Location', '/admin').end();
-    return;
+    return redirectTo(res, '/admin');
   }
   const loginNonce = auth.createLoginNonce();
   const sec = isHttps(req) ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `csrf_login=${loginNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
-  res.type('html').send(loginHtml(null, loginNonce));
+  res.setHeader('Set-Cookie', `csrf_login=${loginNonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+  const cfgNote = !auth.hasAdminConfigured()
+    ? 'Admin credentials are not set on this Vercel deployment yet. Add ADMIN_USER, ADMIN_PASS, and ADMIN_SECRET in Vercel Project Settings -> Environment Variables and redeploy.'
+    : null;
+  res.type('html').send(loginHtml(cfgNote, loginNonce));
 });
 
 // Login handler
@@ -252,6 +278,8 @@ app.post('/admin/login', async (req, res) => {
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     const nextNonce = auth.createLoginNonce();
+    const sec = isHttps(req) ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
     res.status(429).type('html').send(loginHtml(`Too many failed attempts. Try again in ${Math.ceil(rate.retryAfterSec / 60)} minute(s).`, nextNonce));
     return;
   }
@@ -264,15 +292,22 @@ app.post('/admin/login', async (req, res) => {
   if (!auth.verifyLoginNonce(cookies.csrf_login, _csrf)) {
     const nextNonce = auth.createLoginNonce();
     const sec = isHttps(req) ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
     res.status(403).type('html').send(loginHtml('Login form expired. Please try again.', nextNonce));
+    return;
+  }
+  if (!auth.hasAdminConfigured()) {
+    const nextNonce = auth.createLoginNonce();
+    const sec = isHttps(req) ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+    res.status(503).type('html').send(loginHtml('Set ADMIN_USER, ADMIN_PASS, and ADMIN_SECRET in Vercel Environment Variables first.', nextNonce));
     return;
   }
   if (!username || !password || !auth.verifyAdmin(username, password)) {
     auth.recordLoginFailure(ip);
     const nextNonce = auth.createLoginNonce();
     const sec = isHttps(req) ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
+    res.setHeader('Set-Cookie', `csrf_login=${nextNonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${sec}`);
     res.status(401).type('html').send(loginHtml('Invalid username or password', nextNonce));
     return;
   }
@@ -282,9 +317,9 @@ app.post('/admin/login', async (req, res) => {
   const sec = isHttps(req) ? '; Secure' : '';
   res.setHeader('Set-Cookie', [
     `session=${sessionToken}; ${cookieAttrs(req, Math.floor(auth.SESSION_TTL / 1000))}`,
-    `csrf_login=; Path=/admin; HttpOnly; SameSite=Lax; Max-Age=0${sec}`,
+    `csrf_login=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${sec}`,
   ]);
-  res.status(302).setHeader('Location', '/admin').end();
+  return redirectTo(res, '/admin');
 });
 
 // Logout
@@ -301,7 +336,7 @@ app.post('/admin/logout', (req, res) => {
     auth.destroySession(cookies.session);
   }
   clearSessionCookie(req, res);
-  res.status(302).setHeader('Location', '/admin/login').end();
+  return redirectTo(res, '/admin/login');
 });
 
 // CMS API: public read of curated works
@@ -979,12 +1014,12 @@ function loadCachedVideos() {
 }
 
 
-// ---------------- Stream links (RAM only) ----------------
-// Drive's own player API: one JSON call returns its 360p/720p/1080p transcodes + AAC audio.
+// Stream links (RAM + /tmp on Vercel): 1080p first for crisp desktop quality
 const PLAYBACK_API = 'https://content-workspacevideo-pa.googleapis.com/v1/drive/media/';
 const PLAYBACK_KEY = 'AIzaSyDVQw45DwoYh632gvsP5vPDqEKvb-Ywnb8';
-const VIDEO_PREF = ['136', '134', '137']; // 720p, 360p, 1080p
+const VIDEO_PREF = ['137', '37', '136', '22', '134', '18']; // 1080p adaptive, 1080p progressive, 720p, 360p
 const AUDIO_PREF = ['140'];
+const MAX_PROXY_CHUNK = 2 * 1024 * 1024; // 2 MB per chunk -> safely under Vercel's 4.5 MB serverless cap
 const WARM_CONCURRENCY = 1;
 const WARM_GAP_MS = 700; // Google rate-limits lookups (HTTP 429) if we go faster
 let pausedUntil = 0;   // global back-off after a 429
@@ -993,22 +1028,25 @@ let pumpTimer = 0;
 const resolved = new Map(); // id -> { video, audio, expiresAt } | { none: true, expiresAt }
 const inflight = new Map(); // id -> Promise
 // On Vercel the bundle is read-only; /tmp survives for the life of a warm instance
-const LINKS_FILE = process.env.VERCEL ? '/tmp/streams.json' : path.join(__dirname, 'data', 'streams.json');
+const LINKS_FILE = process.env.VERCEL ? '/tmp/streams-v2.json' : path.join(__dirname, 'data', 'streams.json');
 try {
   const saved = JSON.parse(fs.readFileSync(LINKS_FILE, 'utf8'));
+  const entries = saved && saved.v === 2 && saved.entries ? saved.entries : {};
   const soon = Date.now() + 10 * 60 * 1000;
-  for (const [id, e] of Object.entries(saved)) if (e && e.video && e.expiresAt > soon) resolved.set(id, e);
+  for (const [id, e] of Object.entries(entries)) if (e && e.video && e.expiresAt > soon) resolved.set(id, e);
 } catch {
-  // first run
+  // first run or legacy format
 }
 let saveTimer = 0;
+function writeLinksNow() {
+  const entries = {};
+  for (const [id, e] of resolved) if (e.video && e.expiresAt > Date.now()) entries[id] = e;
+  try { fs.mkdirSync(path.dirname(LINKS_FILE), { recursive: true }); fs.writeFileSync(LINKS_FILE, JSON.stringify({ v: 2, entries })); } catch {}
+}
 function saveLinks() {
+  if (process.env.VERCEL) { writeLinksNow(); return; }
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const out = {};
-    for (const [id, e] of resolved) if (e.video && e.expiresAt > Date.now()) out[id] = e;
-    try { fs.mkdirSync(path.dirname(LINKS_FILE), { recursive: true }); fs.writeFileSync(LINKS_FILE, JSON.stringify(out)); } catch {}
-  }, 1000);
+  saveTimer = setTimeout(writeLinksNow, 600);
 }
 const failures = new Map(); // id -> consecutive failed lookups
 const queue = [];
@@ -1038,7 +1076,8 @@ async function withSlot(fn) {
 }
 async function lookupWithRetry(id) {
   let last;
-  for (const wait of [0, 500, 1400, 3000]) {
+  const waits = process.env.VERCEL ? [0, 350, 900] : [0, 500, 1400, 3000];
+  for (const wait of waits) {
     if (wait) await new Promise((r) => setTimeout(r, wait));
     try { return await withSlot(() => lookup(id)); } catch (e) {
       last = e;
@@ -1056,10 +1095,14 @@ function pick({ formats, headers }, prefs) {
   return null;
 }
 
-async function resolveNow(id) {
+async function resolveNow(id, force = false) {
   const now = Date.now();
-  const hit = resolved.get(id);
-  if (hit && hit.expiresAt > now) return hit;
+  if (!force) {
+    const hit = resolved.get(id);
+    if (hit && hit.expiresAt > now) return hit;
+  } else {
+    resolved.delete(id);
+  }
   if (inflight.has(id)) return inflight.get(id);
   const job = (async () => {
     try {
@@ -1099,7 +1142,7 @@ async function resolveNow(id) {
 
 // Returns the entry, or null if it isn't ready within waitMs (caller falls back to the original file)
 async function getStream(id, waitMs = 6000) {
-  bump(id);
+  if (!process.env.VERCEL) bump(id);
   const p = resolveNow(id);
   const timeout = new Promise((r) => setTimeout(() => r(null), waitMs));
   const entry = await Promise.race([p, timeout]);
@@ -1107,6 +1150,7 @@ async function getStream(id, waitMs = 6000) {
 }
 
 function pump() {
+  if (process.env.VERCEL) return;
   const wait = pausedUntil - Date.now();
   if (wait > 0) {
     clearTimeout(pumpTimer);
@@ -1148,14 +1192,26 @@ function streamStatus() {
 // ---------------- Thumbnails (RAM only, nothing on disk) ----------------
 const thumbCache = new Map();
 const THUMB_WIDTHS = [480, 960, 1280];
-// WebP at the requested width from Google's image CDN (about 80% smaller than the default JPEG)
+// Fast poster thumbnails from YouTube CDN first (when ytId exists), then Google CDN fallback
 async function fetchThumb(id, w = 480) {
   const key = `${id}:${w}`;
   if (thumbCache.has(key)) return thumbCache.get(key);
-  const tries = [
-    `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}-rw`,
-    `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`,
-  ];
+  const work = findWorkById(id);
+  const ytId = work && work.ytId ? work.ytId : (id.startsWith('yt-') && id.length === 14 ? id.slice(3) : '');
+  const tries = [];
+  if (ytId) {
+    if (w >= 960) tries.push(`https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`);
+    tries.push(
+      `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/sddefault.jpg`,
+      `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`
+    );
+  }
+  if (!id.startsWith('yt-')) {
+    tries.push(
+      `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}-rw`,
+      `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`
+    );
+  }
   for (const url of tries) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': BROWSER_UA }, redirect: 'follow' });
@@ -1201,18 +1257,18 @@ app.get('/about', (req, res) => {
   }
 });
 
-// Route: Ultra-lightweight local iframe video player
+// Route: Ultra-lightweight local iframe video player (YouTube-first when ytId exists)
 app.get('/embed/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).send('Invalid video ID');
   const video = findWorkById(id);
   if (!video) return res.status(404).send('Not found');
-  const stream = await getStream(id, 5000);
-  const f = stream ? stream.video.formatId : 'orig';
+  const ytId = video.ytId || (id.startsWith('yt-') && id.length === 14 ? id.slice(3) : '');
+  const f = ytId ? 'yt' : ((await getStream(id, 5000))?.video.formatId || 'orig');
   res
     .set('Cache-Control', 'no-store')
     .type('html')
-    .send(renderEmbedPlayer(id, video.name || id, f));
+    .send(renderEmbedPlayer(id, video.name || id, f, ytId, Boolean(video.bw)));
 });
 
 // Which file a player should use for this clip. The page asks once, then every byte range
@@ -1243,19 +1299,27 @@ app.get('/thumb/:id', async (req, res) => {
     .end(img.buf);
 });
 
-// Route: video stream. Drive's own 720p transcode (often 12MB vs 200MB+ originals), original as fallback
+// Route: video stream. Drive's own 1080p/720p transcode, chunked <=2MB per range for Vercel, original as fallback
 app.get('/media/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).send('Invalid video ID');
   if (!findWorkById(id)) return res.status(404).send('Not found');
   const f = new URL(req.url, 'http://x').searchParams.get('f');
-  const stream = f === 'orig' ? null : await getStream(id, 15000);
-  if (stream) {
-    const ok = await proxyUpstream(req, res, stream.video.url, stream.video.headers, `DRIVE-${stream.video.formatId}`);
-    if (ok) return;
+  if (f !== 'orig') {
+    let stream = await getStream(id, 10000);
+    if (stream) {
+      const ok = await proxyUpstream(req, res, stream.video.url, stream.video.headers, `DRIVE-${stream.video.formatId}`);
+      if (ok) return;
+      // Cached/cross-instance IP lock or expired signature: refresh once on this instance before falling back
+      stream = await resolveNow(id, true);
+      if (stream && !stream.none) {
+        const ok2 = await proxyUpstream(req, res, stream.video.url, stream.video.headers, `DRIVE-${stream.video.formatId}`);
+        if (ok2) return;
+      }
+    }
   }
   const driveUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
-  await proxyUpstream(req, res, driveUrl, { 'User-Agent': BROWSER_UA }, 'DRIVE-ORIGINAL', true);
+  await proxyUpstream(req, res, driveUrl, { 'User-Agent': BROWSER_UA }, 'DRIVE-ORIGINAL', true, 'video/mp4');
 });
 
 // Sound for the video-only stream: the player plays this in sync when unmuted
@@ -1263,26 +1327,65 @@ app.get('/audio/:id', async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.status(400).end();
   if (!findWorkById(id)) return res.status(404).end();
-  const stream = await getStream(id);
+  let stream = await getStream(id, 8000);
   if (!stream || !stream.audio) return res.status(404).end();
-  const ok = await proxyUpstream(req, res, stream.audio.url, stream.audio.headers, 'DRIVE-AUDIO');
-  if (!ok && !res.headersSent) res.status(502).end();
+  const ok = await proxyUpstream(req, res, stream.audio.url, stream.audio.headers, 'DRIVE-AUDIO', false, 'audio/mp4');
+  if (ok) return;
+  stream = await resolveNow(id, true);
+  if (stream && stream.audio) {
+    const ok2 = await proxyUpstream(req, res, stream.audio.url, stream.audio.headers, 'DRIVE-AUDIO', true, 'audio/mp4');
+    if (ok2) return;
+  }
+  if (!res.headersSent) res.status(502).end();
 });
 
-// Pipe an upstream byte range to the client. Returns false (nothing sent) on a non-2xx so the caller can fall back.
-async function proxyUpstream(req, res, url, headers, tag, final = false) {
+function clampedRangeHeader(reqRange) {
+  if (reqRange) {
+    const m = String(reqRange).trim().match(/^bytes=(\d+)-(\d*)$/);
+    if (m) {
+      const start = Number(m[1]);
+      const rawEnd = m[2] ? Number(m[2]) : null;
+      const cappedEnd = rawEnd !== null && rawEnd >= start && (rawEnd - start + 1) <= MAX_PROXY_CHUNK
+        ? rawEnd
+        : start + MAX_PROXY_CHUNK - 1;
+      return `bytes=${start}-${cappedEnd}`;
+    }
+    return reqRange;
+  }
+  return process.env.VERCEL ? `bytes=0-${MAX_PROXY_CHUNK - 1}` : null;
+}
+
+// Pipe a clamped upstream byte range (<=2 MB) to the client. Returns false (nothing sent) on a non-2xx so the caller can fall back.
+async function proxyUpstream(req, res, url, headers, tag, final = false, defaultMime = 'video/mp4') {
   const controller = new AbortController();
   req.on('close', () => controller.abort());
   try {
     const h = { ...headers };
-    if (req.headers.range) h.Range = req.headers.range;
-    const upstream = await fetch(url, { headers: h, redirect: 'follow', signal: controller.signal });
+    const rng = clampedRangeHeader(req.headers.range);
+    if (rng) h.Range = rng;
+    let upstream = await fetch(url, { headers: h, redirect: 'follow', signal: controller.signal });
+    let ct = upstream.headers.get('content-type') || '';
+    // If Google Drive returns a virus-scan confirmation HTML page on large original files, follow its download URL
+    if (upstream.ok && ct.includes('text/html')) {
+      const html = await upstream.text();
+      const actionMatch = html.match(/action="([^"]+)"/i);
+      const inputs = [...html.matchAll(/name="([^"]+)"\s+value="([^"]*)"/gi)].map((m) => `${encodeURIComponent(m[1])}=${encodeURIComponent(m[2])}`);
+      if (actionMatch && inputs.length) {
+        const nextUrl = `${actionMatch[1].replace(/&amp;/g, '&')}?${inputs.join('&')}`;
+        upstream = await fetch(nextUrl, { headers: h, redirect: 'follow', signal: controller.signal });
+        ct = upstream.headers.get('content-type') || '';
+      } else {
+        if (final) res.status(502).send('Upstream returned HTML instead of video');
+        return false;
+      }
+    }
     if (!upstream.ok && upstream.status !== 206) {
       if (final) res.status(upstream.status).end();
       return false;
     }
+    if (!ct || ct === 'application/octet-stream' || ct.includes('text/html')) ct = defaultMime;
     const out = {
-      'Content-Type': upstream.headers.get('content-type') || 'video/mp4',
+      'Content-Type': ct,
       'Accept-Ranges': upstream.headers.get('accept-ranges') || 'bytes',
       'X-Cache': tag,
       'Cache-Control': 'public, max-age=86400',
@@ -1294,7 +1397,7 @@ async function proxyUpstream(req, res, url, headers, tag, final = false) {
     res.writeHead(upstream.status, out);
     if (!upstream.body) { res.end(); return true; }
     const body = Readable.fromWeb(upstream.body);
-    body.on('error', () => res.end());
+    body.on('error', () => { if (!res.writableEnded) res.end(); });
     body.pipe(res);
     return true;
   } catch (err) {
