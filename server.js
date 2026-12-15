@@ -1446,14 +1446,14 @@ function getLogoAsset() {
 app.get('/logo.png', (req, res) => {
   const asset = getLogoAsset();
   if (!asset) return res.status(404).send('Not found');
-  res.set({ 'Content-Type': asset.type, 'Content-Length': asset.buf.length, 'Cache-Control': 'public, max-age=0, must-revalidate' }).end(asset.buf);
+  res.set({ 'Content-Type': asset.type, 'Content-Length': asset.buf.length, 'Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400' }).end(asset.buf);
 });
 for (const p of ['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/favicon.ico']) {
   app.get(p, (req, res) => {
     const asset = getLogoAsset();
     const buf = asset ? asset.buf : TOUCH_ICON;
     const type = asset ? asset.type : 'image/png';
-    res.set({ 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=0, must-revalidate' }).end(buf);
+    res.set({ 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400' }).end(buf);
   });
 }
 
@@ -1462,7 +1462,7 @@ const PORTRAIT_FILE = path.join(__dirname, 'data', 'mansib.webp');
 const PORTRAIT = (() => { try { return fs.readFileSync(PORTRAIT_FILE); } catch { return null; } })();
 app.get('/mansib.webp', (req, res) => {
   if (!PORTRAIT) return res.status(404).send('Not found');
-  res.set({ 'Content-Type': 'image/webp', 'Content-Length': PORTRAIT.length, 'Cache-Control': 'public, max-age=86400, s-maxage=604800' }).end(PORTRAIT);
+  res.set({ 'Content-Type': 'image/webp', 'Content-Length': PORTRAIT.length, 'Cache-Control': 'public, max-age=604800, s-maxage=2592000' }).end(PORTRAIT);
 });
 
 // Social link preview card (Open Graph / Twitter, data/og-preview.jpg, 1733x908)
