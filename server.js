@@ -138,7 +138,10 @@ function createApp() {
       }
       if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') req.body = await readJson(req);
       try {
-        await r.handler(req, res);
+              if (method === 'GET' && (pathname === '/logo.png' || pathname === '/mansib.webp' || pathname === '/og-preview.jpg' || pathname === '/favicon.ico' || pathname === '/apple-touch-icon.png' || pathname.startsWith('/thumb/'))) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+      }
+      await r.handler(req, res);
       } catch (err) {
         console.error('[server] route error:', err);
         if (!res.headersSent) res.status(500).send('Server error');
@@ -1477,6 +1480,8 @@ function siteOrigin(req) {
   return `${proto}://${req.headers.host || `localhost:${PORT}`}`;
 }
 const xml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+app.get('/google1ca05a72bd9fe76f.html', (req, res) => res.type('html').send('google-site-verification: google1ca05a72bd9fe76f.html'));
 
 app.get('/robots.txt', (req, res) => {
   const o = siteOrigin(req);

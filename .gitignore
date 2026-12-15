@@ -3,3 +3,6 @@ node_modules/
 data/streams.json
 data/admin.json
 .vercel/
+.vercel
+.env*
+.env.local

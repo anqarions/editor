@@ -37,7 +37,7 @@ function logoSvg({ size = 32, halftone = false, uid = 'lg', cls = '' } = {}) {
 const FAVICON = 'data:image/svg+xml,' + encodeURIComponent(logoSvg({ size: 64 }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 
 // ---------------- Footer ----------------
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'hello@mansibmazumder.com';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'mansib@mihirstudio.net';
 const AURA = ['#f2cf4f', '#f08a3c', '#e5484d', '#a9a6e0'];
 
 const esc = escapeHtml;
@@ -505,6 +505,7 @@ function renderEmbedPlayer(id, name, f = '', ytId = '', bw = false) {
   html,body{width:100%;height:100%;background:#0b0a09;overflow:hidden}
   iframe{width:100%;height:100%;border:0;display:block;${bw ? 'filter:grayscale(1) contrast(1.06);' : ''}}
 </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mansib Mazumder","alternateName":"Mihir Studio","url":"https://mihirstudio.net","email":"mailto:mansib@mihirstudio.net","jobTitle":"Video Editor & Visual Storyteller","sameAs":["https://www.instagram.com/mihirizz/","https://www.instagram.com/mnsb.drafts/","https://www.facebook.com/mihirizz","https://wa.me/mihirizz?s=p","https://discord.com/users/442748792828067841"]}</script>
 </head>
 <body>
 <iframe src="${ytSrc}" title="${safeTitle}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -545,6 +546,7 @@ function renderEmbedPlayer(id, name, f = '', ytId = '', bw = false) {
   .stage:hover .sound-btn,.sound-btn.active{opacity:1;transform:translateY(0)}
   .sound-btn:hover{background:#ffffff}
 </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mansib Mazumder","alternateName":"Mihir Studio","url":"https://mihirstudio.net","email":"mailto:mansib@mihirstudio.net","jobTitle":"Video Editor & Visual Storyteller","sameAs":["https://www.instagram.com/mihirizz/","https://www.instagram.com/mnsb.drafts/","https://www.facebook.com/mihirizz","https://wa.me/mihirizz?s=p","https://discord.com/users/442748792828067841"]}</script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -1037,12 +1039,12 @@ const DEFAULT_ABOUT = {
   name: 'MANSIB MAJUMDER',
   roles: 'VIDEO EDITOR · MOTION GRAPHICS ARTIST · VISUAL STORYTELLER',
   quote: 'Your footage is the stone. I am the chisel.',
-  captionName: 'Mansib Majumder',
+  captionName: 'Mansib Mazumder',
   captionSub: 'Est. 2021',
   closingLine: 'I turn scattered hours into something people cannot look away from.',
   closingCta: 'LET US CREATE BEAUTY.',
-  title: 'About | Mansib Majumder | The Craft of the Cut',
-  desc: 'THE CRAFT OF THE CUT / EST. 2021 · Mansib Majumder. Video Editor, Motion Graphics Artist, Visual Storyteller.',
+  title: 'About | Mansib Mazumder | The Craft of the Cut',
+  desc: 'THE CRAFT OF THE CUT / EST. 2021 · Mansib Mazumder. Video Editor, Motion Graphics Artist, Visual Storyteller.',
   chapters: [
     {
       id: 'ch-1',
@@ -1338,7 +1340,7 @@ function renderPage(data, origin = '') {
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" /></noscript>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color-scheme: dark; }
@@ -1750,6 +1752,7 @@ function renderPage(data, origin = '') {
 ${FOOTER_CSS}
 ${NAV_CSS}
   </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mansib Mazumder","alternateName":"Mihir Studio","url":"https://mihirstudio.net","email":"mailto:mansib@mihirstudio.net","jobTitle":"Video Editor & Visual Storyteller","sameAs":["https://www.instagram.com/mihirizz/","https://www.instagram.com/mnsb.drafts/","https://www.facebook.com/mihirizz","https://wa.me/mihirizz?s=p","https://discord.com/users/442748792828067841"]}</script>
 </head>
 <body>
 ${renderNav('home', site)}
@@ -3311,7 +3314,7 @@ function renderAboutPage(data, origin = '') {
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" /></noscript>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color-scheme: dark; }
@@ -3423,6 +3426,7 @@ function renderAboutPage(data, origin = '') {
     ${FOOTER_CSS}
     ${NAV_CSS}
   </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mansib Mazumder","alternateName":"Mihir Studio","url":"https://mihirstudio.net","email":"mailto:mansib@mihirstudio.net","jobTitle":"Video Editor & Visual Storyteller","sameAs":["https://www.instagram.com/mihirizz/","https://www.instagram.com/mnsb.drafts/","https://www.facebook.com/mihirizz","https://wa.me/mihirizz?s=p","https://discord.com/users/442748792828067841"]}</script>
 </head>
 <body>
   ${renderNav('about', site)}
@@ -3439,7 +3443,7 @@ function renderAboutPage(data, origin = '') {
     <div class="wrap">
       <div class="ab-layout">
         <figure class="about-photo">
-          <div class="about-frame"><img src="/mansib.webp?v=1" width="900" height="1200" loading="eager" decoding="async" alt="Mansib Majumder in a white shirt, paddling an inflatable boat down a tree-lined river" /><canvas class="about-ascii" aria-hidden="true"></canvas></div>
+          <div class="about-frame"><img src="/mansib.webp?v=1" width="900" height="1200" loading="eager" decoding="async" alt="Mansib Mazumder in a white shirt, paddling an inflatable boat down a tree-lined river" /><canvas class="about-ascii" aria-hidden="true"></canvas></div>
           <figcaption><strong>${escapeHtml(about.captionName)}</strong><span>${escapeHtml(about.captionSub)}</span></figcaption>
         </figure>
         <div class="ab-chapters">
